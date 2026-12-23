@@ -1,0 +1,254 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bundle check (dry-run)
+        run: npx wrangler deploy --dry-run --outdir dist
+
+      - name: Smoke test (wrangler dev)
+        run: |
+          set -euo pipefail
+
+          # --infer-origin-from-routes=false: keep the real local origin (127.0.0.1:8787)
+          # instead of the route host (kyr.jp), so local-only skips and HTML serving work.
+          npx wrangler dev --infer-origin-from-routes=false --ip 127.0.0.1 --port 8787 > wrangler-dev.log 2>&1 &
+          DEV_PID=$!
+          trap 'kill "$DEV_PID" 2>/dev/null || true' EXIT
+
+          base="http://127.0.0.1:8787"
+          ready=0
+          for _ in $(seq 1 60); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/ok" || true)" = "200" ]; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != "1" ]; then
+            echo "wrangler dev did not become ready in time" >&2
+            cat wrangler-dev.log >&2
+            exit 1
+          fi
+
+          fail=0
+          assert_eq() {
+            local name="$1" expected="$2" actual="$3"
+            if [ "$expected" = "$actual" ]; then
+              echo "ok: $name"
+            else
+              echo "FAIL: $name (expected [$expected], got [$actual])" >&2
+              fail=1
+            fi
+          }
+
+          # CLI (curl UA) -> IP address only
+          cli_body=$(curl -fsS "$base/")
+          assert_eq "CLI / returns single IP line" "1" \
+            "$(printf '%s\n' "$cli_body" | grep -cE '^[0-9A-Fa-f:.]+$' || true)"
+
+          # /json (same-origin only, no CORS headers)
+          assert_eq "/json has ip field" "1" \
+            "$(curl -fsS "$base/json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log(j.ip&&j.ip_version?1:0)})')"
+          assert_eq "/json has no CORS header" "0" \
+            "$(curl -s -D - -o /dev/null "$base/json" | grep -ci 'access-control-allow-origin' || true)"
+
+          # /ok
+          assert_eq "/ok body" "ok" "$(curl -fsS "$base/ok")"
+
+          # /204
+          assert_eq "/204 status" "204" "$(curl -s -o /dev/null -w '%{http_code}' "$base/204")"
+
+          # /time
+          assert_eq "/time jst format" "1" \
+            "$(curl -fsS "$base/time" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(j.jst)?1:0)})')"
+
+          # /headers (sensitive headers are redacted; cross-origin Origin is rejected)
+          assert_eq "/headers echoes request headers" "1" \
+            "$(curl -fsS -A 'ci-smoke' "$base/headers" | grep -c '"user-agent": "ci-smoke"' || true)"
+          headers_json=$(curl -fsS -A 'ci-smoke' -H 'Cookie: sid=topsecret' -H 'Authorization: Bearer topsecret' -H 'X-Audit: visible' "$base/headers")
+          assert_eq "/headers masks cookie" "1" \
+            "$(printf '%s' "$headers_json" | grep -c '"cookie": "\[redacted\]"' || true)"
+          assert_eq "/headers masks authorization" "1" \
+            "$(printf '%s' "$headers_json" | grep -c '"authorization": "\[redacted\]"' || true)"
+          assert_eq "/headers never echoes secret values" "0" \
+            "$(printf '%s' "$headers_json" | grep -c 'topsecret' || true)"
+          assert_eq "/headers echoes non-sensitive headers" "1" \
+            "$(printf '%s' "$headers_json" | grep -c '"x-audit": "visible"' || true)"
+          assert_eq "/headers rejects cross-origin Origin" "403" \
+            "$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://evil.example' "$base/headers")"
+          assert_eq "/headers allows same-origin Origin" "200" \
+            "$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: $base" "$base/headers")"
+          assert_eq "OPTIONS /headers returns Allow header" "1" \
+            "$(curl -s -D - -o /dev/null -X OPTIONS "$base/headers" | grep -ci '^allow: GET, HEAD, OPTIONS' || true)"
+
+          # Browser-like request -> HTML + security headers
+          hdr_file=$(mktemp)
+          body_file=$(mktemp)
+          curl -sS -D "$hdr_file" -o "$body_file" \
+            -H 'Accept: text/html,application/xhtml+xml' \
+            -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' \
+            "$base/"
+          assert_eq "HTML status" "200" "$(head -1 "$hdr_file" | awk '{print $2}')"
+          assert_eq "HTML body contains DOCTYPE" "1" "$(grep -c '<!DOCTYPE html>' "$body_file" || true)"
+          assert_eq "HTML has CSP header" "1" \
+            "$(grep -ci "content-security-policy: default-src 'none'" "$hdr_file" || true)"
+          assert_eq "HTML has no-store header" "1" \
+            "$(grep -ci 'cache-control: no-store' "$hdr_file" || true)"
+          assert_eq "HTML has nosniff header" "1" \
+            "$(grep -ci 'x-content-type-options: nosniff' "$hdr_file" || true)"
+          assert_eq "HTML has referrer-policy header" "1" \
+            "$(grep -ci 'referrer-policy: no-referrer' "$hdr_file" || true)"
+          assert_eq "HTML has permissions-policy header" "1" \
+            "$(grep -ci 'permissions-policy:' "$hdr_file" || true)"
+          assert_eq "HTML has x-frame-options DENY" "1" \
+            "$(grep -ci 'x-frame-options: DENY' "$hdr_file" || true)"
+          assert_eq "HTML has HSTS header" "1" \
+            "$(grep -ci 'strict-transport-security: max-age=31536000' "$hdr_file" || true)"
+          assert_eq "HTML CSP has no blob: img source" "0" \
+            "$(grep -c 'blob:' "$hdr_file" || true)"
+          assert_eq "/json has no-store header" "1" \
+            "$(curl -s -D - -o /dev/null "$base/json" | grep -ci 'cache-control: no-store' || true)"
+          assert_eq "/ip has CORS header" "1" \
+            "$(curl -s -D - -o /dev/null "$base/ip" | grep -ci 'access-control-allow-origin: \*' || true)"
+          assert_eq "/ip has no-store header" "1" \
+            "$(curl -s -D - -o /dev/null "$base/ip" | grep -ci 'cache-control: no-store' || true)"
+          assert_eq "404 has no-store header" "1" \
+            "$(curl -s -D - -o /dev/null "$base/no-such-path" | grep -ci 'cache-control: no-store' || true)"
+
+          # CLI UA + format=html still returns HTML
+          assert_eq "?format=html returns HTML" "1" \
+            "$(curl -fsS "$base/?format=html" | grep -c '<!DOCTYPE html>' || true)"
+
+          # Brand top (browser HTML on /): flat minimal layout, footer-only links
+          has() { if grep -q -- "$1" "$2"; then echo "yes"; else echo "no"; fi; }
+          assert_eq "home links to /about (footer)" "yes" "$(has 'href="/about"' "$body_file")"
+          assert_eq "home links to /privacy (footer)" "yes" "$(has 'href="/privacy"' "$body_file")"
+          assert_eq "home links to GitHub (footer)" "yes" \
+            "$(has 'href="https://github.com/yura-koizumi/kyr-jp"' "$body_file")"
+          assert_eq "home footer GitHub label is plain" "yes" "$(has '>GitHub</a>' "$body_file")"
+          assert_eq "home has no /cli link" "0" "$(grep -c 'href="/cli"' "$body_file" || true)"
+          assert_eq "home has no /check link" "0" "$(grep -c 'href="/check"' "$body_file" || true)"
+          assert_eq "home has no action-note buttons" "0" "$(grep -c 'action-note' "$body_file" || true)"
+          assert_eq "home has no center trust links" "0" "$(grep -c 'class="trust"' "$body_file" || true)"
+          assert_eq "home has no card container" "0" "$(grep -c 'class="card"' "$body_file" || true)"
+          assert_eq "home has no tagline" "0" "$(grep -c 'class="tagline"' "$body_file" || true)"
+          assert_eq "home has no IPv4/IPv6 badge" "0" "$(grep -c 'ip-badge' "$body_file" || true)"
+          assert_eq "home has no glow/shadow filter" "0" "$(grep -c 'drop-shadow' "$body_file" || true)"
+          assert_eq "home uses no monospace font" "0" "$(grep -c 'monospace' "$body_file" || true)"
+          assert_eq "home uses system sans-serif stack" "yes" "$(has 'system-ui' "$body_file")"
+          assert_eq "home disables slashed zero feature" "yes" \
+            "$(has 'font-feature-settings: "zero" 0' "$body_file")"
+          assert_eq "home uses flat white page background" "yes" "$(has 'background: #fff' "$body_file")"
+          assert_eq "home container is min(90vw, 960px)" "yes" "$(has 'min(90vw, 960px)' "$body_file")"
+          assert_eq "home has one-column info list" "yes" "$(has 'class="info-list"' "$body_file")"
+          assert_eq "home list max width is min(90vw, 620px)" "yes" "$(has 'min(90vw, 620px)' "$body_file")"
+          assert_eq "home has 8 info rows" "8" "$(grep -c 'class="row"' "$body_file" || true)"
+          assert_eq "home has no hostname row" "0" "$(grep -c 'ホスト名' "$body_file" || true)"
+          assert_eq "home uses tabular-nums for row values" "yes" "$(has 'tabular-nums' "$body_file")"
+          assert_eq "home scales the IP with clamp()" "yes" "$(has 'clamp(2rem, 5vw, 4.5rem)' "$body_file")"
+          assert_eq "home centers IP and pins copy button" "yes" "$(has 'left: calc(100% +' "$body_file")"
+          assert_eq "home has no brand icon (text logo only)" "0" "$(grep -c 'brand-mark' "$body_file" || true)"
+          assert_eq "home uses darker label color" "yes" "$(has '--label: #4b5563' "$body_file")"
+          assert_eq "home shows connection row only when rtt > 0" "yes" "$(has 'conn.rtt > 0' "$body_file")"
+          assert_eq "home has no search-box icon class" "0" "$(grep -c 'search-ico' "$body_file" || true)"
+          assert_eq "home has no dev panel" "0" "$(grep -c 'dev-panel' "$body_file" || true)"
+          assert_eq "home title" "yes" "$(has '<title>kyr.jp | グローバルIP・接続環境確認</title>' "$body_file")"
+          assert_eq "home og:title uses pipe" "yes" \
+            "$(has 'property="og:title" content="kyr.jp | グローバルIP・接続環境確認"' "$body_file")"
+          assert_eq "home twitter:title uses pipe" "yes" \
+            "$(has 'name="twitter:title" content="kyr.jp | グローバルIP・接続環境確認"' "$body_file")"
+          assert_eq "home meta description" "yes" \
+            "$(has 'content="アクセスするだけでグローバルIP、IPv4/IPv6、HTTP/3、TLS 1.3、ASN/地域、GPC/DNT信号を確認。ログ非保存・外部通信ゼロのミニマルツール。"' "$body_file")"
+          assert_eq "home canonical" "yes" "$(has '<link rel="canonical" href="https://kyr.jp/">' "$body_file")"
+          assert_eq "home og:image" "yes" "$(has 'property="og:image" content="https://kyr.jp/og-image.png"' "$body_file")"
+          assert_eq "home has WebApplication JSON-LD" "yes" "$(has '"@type": "WebApplication"' "$body_file")"
+          assert_eq "home has apple-touch-icon link" "yes" "$(has 'href="/apple-touch-icon.png?v=2"' "$body_file")"
+          assert_eq "home has png favicon link (cache-busted)" "yes" "$(has 'href="/favicon-32.png?v=2"' "$body_file")"
+          assert_eq "home favicon svg has no dark background rect" "0" \
+            "$(grep -c "rx='14' fill='%230f172a'" "$body_file" || true)"
+
+          # Retired pages: /check and /cli must return 404
+          assert_eq "/check is gone (404)" "404" "$(curl -s -o /dev/null -w '%{http_code}' "$base/check")"
+          assert_eq "/cli is gone (404)" "404" "$(curl -s -o /dev/null -w '%{http_code}' "$base/cli")"
+
+          # /privacy and /about HTML pages (saved under a temp dir, not the repo)
+          page_dir=$(mktemp -d)
+          for page in privacy about; do
+            p_hdr=$(mktemp)
+            p_body=$(mktemp)
+            p_code=$(curl -sS -D "$p_hdr" -o "$p_body" -w '%{http_code}' "$base/$page")
+            assert_eq "/$page status" "200" "$p_code"
+            assert_eq "/$page contains DOCTYPE" "yes" "$(has '<!DOCTYPE html>' "$p_body")"
+            assert_eq "/$page has CSP header" "1" \
+              "$(grep -ci "content-security-policy: default-src 'none'" "$p_hdr" || true)"
+            assert_eq "/$page has no-store header" "1" \
+              "$(grep -ci 'cache-control: no-store' "$p_hdr" || true)"
+            cp "$p_body" "$page_dir/$page.html"
+          done
+          assert_eq "/privacy contains heading" "yes" "$(has 'プライバシーポリシー' "$page_dir/privacy.html")"
+          assert_eq "/privacy mentions Workers Logs" "yes" "$(has 'Workers Logs' "$page_dir/privacy.html")"
+          assert_eq "/privacy has no rate-limit thresholds" "0" \
+            "$(grep -cE '429|無料枠|10 秒間|30 リクエスト|レート制限' "$page_dir/privacy.html" || true)"
+          assert_eq "/privacy canonical" "yes" "$(has '<link rel="canonical" href="https://kyr.jp/privacy">' "$page_dir/privacy.html")"
+          assert_eq "/privacy title uses pipe" "yes" "$(has '<title>プライバシーポリシー | kyr.jp</title>' "$page_dir/privacy.html")"
+          assert_eq "/privacy has no /check link" "0" "$(grep -c 'href="/check"' "$page_dir/privacy.html" || true)"
+          assert_eq "/about contains intro heading" "yes" "$(has 'kyr.jp とは？' "$page_dir/about.html")"
+          assert_eq "/about contains FAQ question" "yes" "$(has 'グローバル IP アドレスとは何ですか？' "$page_dir/about.html")"
+          assert_eq "/about embeds FAQPage JSON-LD" "yes" "$(has '"@type": "FAQPage"' "$page_dir/about.html")"
+          assert_eq "/about canonical" "yes" "$(has '<link rel="canonical" href="https://kyr.jp/about">' "$page_dir/about.html")"
+          assert_eq "/about uses text logo" "yes" "$(has 'class="brand-logo"' "$page_dir/about.html")"
+          assert_eq "/about title uses pipe" "yes" "$(has '<title>サイトについて | kyr.jp</title>' "$page_dir/about.html")"
+
+          # Crawler files and same-origin image assets
+          assert_eq "/sitemap.xml status" "200" "$(curl -s -o /dev/null -w '%{http_code}' "$base/sitemap.xml")"
+          sitemap_body=$(curl -fsS "$base/sitemap.xml")
+          assert_eq "sitemap lists 3 URLs" "3" "$(printf '%s\n' "$sitemap_body" | grep -c '<loc>' || true)"
+          assert_eq "sitemap lists /about" "1" "$(printf '%s\n' "$sitemap_body" | grep -c '<loc>https://kyr.jp/about</loc>' || true)"
+          assert_eq "sitemap has no priority" "0" "$(printf '%s\n' "$sitemap_body" | grep -c '<priority>' || true)"
+          assert_eq "sitemap has no changefreq" "0" "$(printf '%s\n' "$sitemap_body" | grep -c '<changefreq>' || true)"
+          assert_eq "/robots.txt status" "200" "$(curl -s -o /dev/null -w '%{http_code}' "$base/robots.txt")"
+          robots_body=$(curl -fsS "$base/robots.txt")
+          assert_eq "robots has Sitemap line" "1" "$(printf '%s\n' "$robots_body" | grep -c '^Sitemap: https://kyr.jp/sitemap.xml$' || true)"
+          assert_eq "robots disallows /json" "1" "$(printf '%s\n' "$robots_body" | grep -c '^Disallow: /json$' || true)"
+          assert_eq "/llms.txt status" "200" "$(curl -s -o /dev/null -w '%{http_code}' "$base/llms.txt")"
+          assert_eq "/og-image.png status" "200" "$(curl -s -o /dev/null -w '%{http_code}' "$base/og-image.png")"
+          assert_eq "/og-image.png content-type" "image/png" "$(curl -s -o /dev/null -w '%{content_type}' "$base/og-image.png")"
+          assert_eq "/apple-touch-icon.png content-type" "image/png" "$(curl -s -o /dev/null -w '%{content_type}' "$base/apple-touch-icon.png")"
+          assert_eq "/favicon-32.png content-type" "image/png" "$(curl -s -o /dev/null -w '%{content_type}' "$base/favicon-32.png")"
+
+          # 404 / 405 / OPTIONS / HEAD
+          assert_eq "unknown path status" "404" \
+            "$(curl -s -o /dev/null -w '%{http_code}' "$base/no-such-path")"
+          assert_eq "POST /ok status" "405" \
+            "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/ok")"
+          assert_eq "OPTIONS /ok status" "204" \
+            "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$base/ok")"
+          assert_eq "OPTIONS /ok has CORS header" "1" \
+            "$(curl -s -D - -o /dev/null -X OPTIONS "$base/ok" | grep -ci 'access-control-allow-origin: \*' || true)"
+          assert_eq "OPTIONS /json status" "405" \
+            "$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$base/json")"
+          assert_eq "HEAD / status" "200" \
+            "$(curl -s -I -o /dev/null -w '%{http_code}' "$base/")"
+
+          exit "$fail"

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /check
+Disallow: /cli
+Disallow: /ip
+Disallow: /json
+Disallow: /ok
+Disallow: /204
+Disallow: /time
+Disallow: /headers
+
+Sitemap: https://kyr.jp/sitemap.xml

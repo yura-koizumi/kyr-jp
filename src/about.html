@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>サイトについて | kyr.jp</title>
+  <meta name="description" content="kyr.jp の概要、表示項目の見方、外部通信ゼロで動く仕組み、CLI・API の案内、よくある質問（FAQ）をまとめています。">
+  <link rel="canonical" href="https://kyr.jp/about">
+  <meta property="og:title" content="サイトについて | kyr.jp">
+  <meta property="og:description" content="kyr.jp の概要、表示項目の見方、外部通信ゼロで動く仕組み、CLI・API の案内、よくある質問（FAQ）をまとめています。">
+  <meta property="og:url" content="https://kyr.jp/about">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="kyr.jp">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://kyr.jp/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="サイトについて | kyr.jp">
+  <meta name="twitter:description" content="kyr.jp の概要、表示項目の見方、外部通信ゼロで動く仕組み、CLI・API の案内、よくある質問（FAQ）をまとめています。">
+  <meta name="twitter:image" content="https://kyr.jp/og-image.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23047857'/%3E%3Cstop offset='.5' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%2313ca92'/%3E%3C/linearGradient%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='27' y='0' width='10' height='33.5' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg transform='translate(2 2) scale(0.9375)'%3E%3Cpath d='M32 5 57 19.5 32 34 7 19.5Z' fill='%23fff' stroke='%238fd9bd' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 19.5 32 34v26.5L7 46Z' fill='%23c9f2df'/%3E%3Cpath d='M32 34l25-14.5V46L32 60.5Z' fill='%239de6cb'/%3E%3Ccircle cx='32' cy='33.5' r='13.5' fill='none' stroke='url(%23g)' stroke-width='5.2' mask='url(%23m)'/%3E%3Crect x='29.4' y='13.2' width='5.2' height='17.5' rx='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "グローバル IP アドレスとは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "インターネット上の機器を識別するための、世界中で重複しない IP アドレスのことです。Web サイトのサーバーは接続元の IP アドレスを知ることができ、そこからおおまかな地域や回線事業者が分かります。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "VPN やプロキシが機能しているか確認できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "現在表示されている IP アドレス・回線・地域が、普段と違う接続先のものになっているかで目安として確認できます。VPN やプロキシを経由していれば、それらの接続先の IP アドレスや事業者が表示されます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "アクセスログや IP アドレスは保存されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ、保存されません。kyr.jp の Worker はアクセスログを記録せず、表示に使った IP アドレス等をデータベースやファイルに保存することもありません。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "外部サイトへの通信やトラッキングは発生しますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ、発生しません。kyr.jp のページは外部の CDN・Web フォント・解析タグを読み込まず、通信はすべて同一オリジン（/json やアイコンなど）に限られます。Cookie によるトラッキングも行いません。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --text: #111827;
+      --sub: #475569;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --hair: #f1f3f4;
+      --accent: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    a { color: var(--accent); }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-logo {
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: -.045em;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .brand-logo .tld { color: var(--accent); }
+    .brand-title { font-size: .9rem; font-weight: 600; color: var(--sub); }
+
+    main {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      flex: 1;
+    }
+    h1 { font-size: clamp(1.45rem, 3.2vw, 1.75rem); margin: 0 0 8px; letter-spacing: -.01em; line-height: 1.4; }
+    .lead { color: var(--sub); font-size: .9rem; margin: 0 0 8px; }
+    section { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--line); }
+    h2 { font-size: 1.06rem; margin: 0 0 10px; line-height: 1.5; }
+    p { font-size: .9rem; margin: 0 0 10px; }
+    dl.items { margin: 6px 0 0; }
+    dl.items dt { font-size: .88rem; font-weight: 600; color: var(--ink); margin-top: 12px; }
+    dl.items dd { margin: 2px 0 0; font-size: .86rem; color: var(--sub); }
+    .faq h3 { font-size: .95rem; font-weight: 600; margin: 18px 0 4px; line-height: 1.5; }
+    .faq h3:first-child { margin-top: 4px; }
+    .faq p { color: var(--sub); margin-bottom: 12px; }
+    .gh-link {
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .foot { border-top: 1px solid var(--line); }
+    .foot-inner {
+      width: min(90vw, 960px);
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 18px 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .foot-nav { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+    .foot a { color: var(--muted); text-decoration: none; }
+    .foot a:hover { color: var(--ink); text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .foot-inner { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" title="ホームへ">
+      <span class="brand-logo" aria-hidden="true">kyr<span class="tld">.jp</span></span>
+      <span class="brand-title">サイトについて</span>
+    </a>
+  </header>
+
+  <main>
+    <h1>kyr.jp について</h1>
+    <p class="lead">kyr.jp は、アクセスするだけでグローバル IP アドレスと接続環境を確認できる無料のミニマルツールです。このページでは、表示項目の見方・外部通信ゼロで動く仕組み・よくある質問をまとめています。</p>
+
+    <section>
+      <h2>kyr.jp とは？</h2>
+      <p>kyr.jp は、ログを保存せず、外部通信ゼロで接続情報を確認できるミニマルなツールです。トップページを開くと、あなたのグローバル IP アドレスと、接続方式・TLS・回線・地域・プライバシー信号などをその場で確認できます。</p>
+    </section>
+
+    <section>
+      <h2>表示項目はどう見ればいい？</h2>
+      <p>トップページには、IP アドレスの下に取得できた項目だけが一覧で表示されます。値が取得できない行は表示されません。</p>
+      <dl class="items">
+        <dt>接続・暗号化</dt>
+        <dd>IP のバージョン（IPv4 / IPv6）、HTTP プロトコル（HTTP/2・HTTP/3 など）、TLS のバージョン（TLS 1.3 など）をまとめて表示します。</dd>
+        <dt>回線・地域</dt>
+        <dd>接続元の ASN（自律システム番号）と回線事業者名、国・地域を表示します。IP アドレスから判定されたおおまかな情報です。</dd>
+        <dt>プライバシー信号</dt>
+        <dd>ブラウザが Global Privacy Control（GPC）や Do Not Track（DNT）を送信しているかを表示します。リクエストヘッダー（Sec-GPC / DNT）と、ブラウザの navigator 情報を合わせて判定しています。</dd>
+        <dt>Cookie</dt>
+        <dd>ブラウザで Cookie が有効か無効かを表示します。</dd>
+        <dt>回線目安</dt>
+        <dd>ブラウザが対応している場合のみ、回線の種類の目安（effectiveType）と RTT を表示します。対応していないブラウザや測定できない環境では表示されません。</dd>
+        <dt>ブラウザ / OS</dt>
+        <dd>User-Agent から判定したブラウザと OS の名前です。</dd>
+        <dt>言語 / タイムゾーン</dt>
+        <dd>ブラウザの言語設定とタイムゾーンです。</dd>
+        <dt>画面解像度</dt>
+        <dd>画面の解像度とデバイスピクセル比（DPR）です。</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>なぜ外部通信ゼロで動くの？</h2>
+      <p>kyr.jp は、外部 API・外部フォント CDN・解析タグ・自動の WebRTC / STUN 通信を一切使いません。IP アドレスや ASN、地域、TLS バージョンなどは Cloudflare Workers がリクエストから受け取る情報を同一オリジンの /json で返し、ブラウザ情報はブラウザ内で取得・計算しています。</p>
+      <p>ページの HTML・CSS・JavaScript はすべて各ページに埋め込まれており、外部のフォントや画像を読み込むこともありません。</p>
+    </section>
+
+    <section>
+      <h2>CLI・API はどう使う？</h2>
+      <p>curl kyr.jp や irm kyr.jp のように CLI からアクセスすると、IP アドレスを 1 行で取得できます。コマンド例・API の仕様・ソースコードは GitHub で確認できます。</p>
+      <p><a class="gh-link" href="https://github.com/yura-koizumi/kyr-jp" target="_blank" rel="noopener noreferrer">GitHub — yura-koizumi/kyr-jp</a></p>
+    </section>
+
+    <section class="faq">
+      <h2>よくある質問</h2>
+      <h3>グローバル IP アドレスとは何ですか？</h3>
+      <p>インターネット上の機器を識別するための、世界中で重複しない IP アドレスのことです。Web サイトのサーバーは接続元の IP アドレスを知ることができ、そこからおおまかな地域や回線事業者が分かります。</p>
+      <h3>VPN やプロキシが機能しているか確認できますか？</h3>
+      <p>現在表示されている IP アドレス・回線・地域が、普段と違う接続先のものになっているかで目安として確認できます。VPN やプロキシを経由していれば、それらの接続先の IP アドレスや事業者が表示されます。</p>
+      <h3>アクセスログや IP アドレスは保存されますか？</h3>
+      <p>いいえ、保存されません。kyr.jp の Worker はアクセスログを記録せず、表示に使った IP アドレス等をデータベースやファイルに保存することもありません。</p>
+      <h3>外部サイトへの通信やトラッキングは発生しますか？</h3>
+      <p>いいえ、発生しません。kyr.jp のページは外部の CDN・Web フォント・解析タグを読み込まず、通信はすべて同一オリジン（/json やアイコンなど）に限られます。Cookie によるトラッキングも行いません。</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <span>© 2026 kyr.jp</span>
+      <nav class="foot-nav">
+        <a href="/about">サイトについて</a>
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="https://github.com/yura-koizumi/kyr-jp" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

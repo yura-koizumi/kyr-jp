@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kyr.jp | グローバルIP・接続環境確認</title>
+  <meta name="description" content="アクセスするだけでグローバルIP、IPv4/IPv6、HTTP/3、TLS 1.3、ASN/地域、GPC/DNT信号を確認。ログ非保存・外部通信ゼロのミニマルツール。">
+  <link rel="canonical" href="https://kyr.jp/">
+  <meta property="og:title" content="kyr.jp | グローバルIP・接続環境確認">
+  <meta property="og:description" content="アクセスするだけでグローバルIP、IPv4/IPv6、HTTP/3、TLS 1.3、ASN/地域、GPC/DNT信号を確認。ログ非保存・外部通信ゼロのミニマルツール。">
+  <meta property="og:url" content="https://kyr.jp/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="kyr.jp">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://kyr.jp/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="kyr.jp | グローバルIP・接続環境確認">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="kyr.jp | グローバルIP・接続環境確認">
+  <meta name="twitter:description" content="アクセスするだけでグローバルIP、IPv4/IPv6、HTTP/3、TLS 1.3、ASN/地域、GPC/DNT信号を確認。ログ非保存・外部通信ゼロのミニマルツール。">
+  <meta name="twitter:image" content="https://kyr.jp/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "kyr.jp",
+    "url": "https://kyr.jp/",
+    "description": "アクセスするだけでグローバルIP、IPv4/IPv6、HTTP/3、TLS 1.3、ASN/地域、GPC/DNT信号を確認。ログ非保存・外部通信ゼロのミニマルツール。",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    },
+    "sameAs": ["https://github.com/yura-koizumi/kyr-jp"]
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23047857'/%3E%3Cstop offset='.5' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%2313ca92'/%3E%3C/linearGradient%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='27' y='0' width='10' height='33.5' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg transform='translate(2 2) scale(0.9375)'%3E%3Cpath d='M32 5 57 19.5 32 34 7 19.5Z' fill='%23fff' stroke='%238fd9bd' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 19.5 32 34v26.5L7 46Z' fill='%23c9f2df'/%3E%3Cpath d='M32 34l25-14.5V46L32 60.5Z' fill='%239de6cb'/%3E%3Ccircle cx='32' cy='33.5' r='13.5' fill='none' stroke='url(%23g)' stroke-width='5.2' mask='url(%23m)'/%3E%3Crect x='29.4' y='13.2' width='5.2' height='17.5' rx='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+  <style>
+    :root {
+      --ink: #0f172a;
+      --text: #111827;
+      --sub: #475569;
+      --muted: #6b7280;
+      --label: #4b5563;
+      --line: #e5e7eb;
+      --accent: #059669;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Content container scales with the viewport */
+    .wrap {
+      width: min(90vw, 960px);
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Center stage: flat white, no card */
+    .home {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(32px, 6vw, 72px) 0 clamp(24px, 4vw, 48px);
+      text-align: center;
+    }
+    .wordmark {
+      margin: 0 auto;
+      text-align: center;
+      font-size: clamp(30px, 4.2vw, 48px);
+      font-weight: 700;
+      letter-spacing: -.045em;
+      line-height: 1;
+      color: var(--ink);
+      user-select: none;
+    }
+    .wordmark .tld { color: var(--accent); }
+
+    /* Global IP: viewport-scaled sans-serif with tabular figures (no slashed zero) */
+    .ip-label {
+      margin: clamp(36px, 6vw, 68px) 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: .06em;
+      color: var(--label);
+    }
+    .ip-row {
+      margin-top: clamp(6px, 1vw, 12px);
+      display: flex;
+      justify-content: center;
+      max-width: 100%;
+    }
+    /* Only the IP text sits in flow, so it is centered exactly; the copy button is pinned outside on the right */
+    .ip-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .ip-text {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      font-family: inherit;
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+    .ip-text.is-long {
+      font-size: clamp(1.05rem, 3vw, 2.4rem);
+      letter-spacing: -.02em;
+      line-height: 1.3;
+    }
+    .copy-btn {
+      position: absolute;
+      left: calc(100% + clamp(8px, 1.2vw, 14px));
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(40px, 3.6vw, 48px);
+      height: clamp(40px, 3.6vw, 48px);
+      border-radius: 12px;
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .copy-btn svg { width: 22px; height: 22px; display: block; }
+    .copy-btn:hover:not(:disabled) { background: #f1f5f9; color: var(--ink); }
+    .copy-btn:disabled { opacity: .35; cursor: default; }
+
+    /* Connection & privacy info: one unbroken hairline list (label left / value right) */
+    .info-list {
+      width: 100%;
+      max-width: min(90vw, 620px);
+      margin: clamp(30px, 5vw, 56px) auto 0;
+      border-top: 1px solid var(--line);
+      text-align: left;
+    }
+    .row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: clamp(12px, 2.5vw, 28px);
+      padding: clamp(10px, 1.3vw, 14px) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .row[hidden] { display: none; }
+    .row-label {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: .03em;
+      line-height: 1.5;
+      color: var(--label);
+    }
+    .row-value {
+      min-width: 0;
+      font-size: clamp(13.5px, 1.2vw, 15px);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink);
+      text-align: right;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
+    }
+
+    /* Footer: the only set of links on the page */
+    .foot {
+      border-top: 1px solid var(--line);
+    }
+    .foot-inner {
+      padding: 18px 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .foot-nav { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+    .foot a { color: var(--muted); }
+    .foot a:hover { color: var(--ink); text-decoration: underline; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 640px) {
+      /* Narrow screens: tuck the copy button under the centered IP */
+      .ip-row { display: block; }
+      .ip-wrap { display: block; }
+      .copy-btn {
+        position: static;
+        transform: none;
+        display: inline-grid;
+        margin-top: clamp(4px, 1.5vw, 10px);
+      }
+      .foot-inner { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="home">
+    <div class="wrap">
+      <h1 class="wordmark" aria-label="kyr.jp">kyr<span class="tld">.jp</span></h1>
+
+      <p class="ip-label" id="ipLabel">あなたのグローバル IP</p>
+      <div class="ip-row" role="group" aria-labelledby="ipLabel">
+        <div class="ip-wrap">
+          <span class="ip-text" id="ipText">確認しています…</span>
+          <button type="button" class="copy-btn" id="copyIpBtn" aria-label="IP アドレスをコピー" title="IP アドレスをコピー" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="info-list">
+        <div class="row">
+          <span class="row-label">接続・暗号化</span>
+          <span class="row-value" id="infoConnect">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">回線・地域</span>
+          <span class="row-value" id="infoNetwork">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">プライバシー信号</span>
+          <span class="row-value" id="infoPrivacy">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">Cookie</span>
+          <span class="row-value" id="infoCookie">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">回線目安</span>
+          <span class="row-value" id="infoConn">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">ブラウザ / OS</span>
+          <span class="row-value" id="infoClient">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">言語 / タイムゾーン</span>
+          <span class="row-value" id="infoLocale">-</span>
+        </div>
+        <div class="row">
+          <span class="row-label">画面解像度</span>
+          <span class="row-value" id="infoScreen">-</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span>© 2026 kyr.jp</span>
+      <nav class="foot-nav">
+        <a href="/about">サイトについて</a>
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="https://github.com/yura-koizumi/kyr-jp" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ipText = document.getElementById("ipText");
+      const copyBtn = document.getElementById("copyIpBtn");
+      const toast = document.getElementById("toast");
+      let currentIp = "";
+
+      function setText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      // 値が空・"-" の行は項目ごと非表示にする
+      function hideEmptyRows() {
+        document.querySelectorAll(".row").forEach((row) => {
+          const val = row.querySelector(".row-value");
+          const text = val ? val.textContent.trim() : "";
+          row.hidden = !text || text === "-";
+        });
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        if (!currentIp) return;
+        try {
+          await navigator.clipboard.writeText(currentIp);
+          showToast("IP アドレスをコピーしました");
+        } catch (_) {
+          showToast("コピーできませんでした");
+        }
+      });
+
+      // IPv6 などをコロン位置で自然に折り返す（textContent は IP 文字列のまま）
+      function renderIp(ip) {
+        ipText.textContent = "";
+        ip.split(":").forEach((part, i) => {
+          if (i > 0) {
+            ipText.appendChild(document.createTextNode(":"));
+            ipText.appendChild(document.createElement("wbr"));
+          }
+          ipText.appendChild(document.createTextNode(part));
+        });
+        ipText.classList.toggle("is-long", ip.length > 18);
+      }
+
+      // 「ASN・組織名」と「地域」を別チャンクとして、狭い画面では区切り位置で折り返す
+      function renderSegments(id, parts) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = "";
+        if (!parts.length) {
+          el.textContent = "-";
+          return;
+        }
+        parts.forEach((part, i) => {
+          if (i > 0) {
+            el.appendChild(document.createTextNode(" ・"));
+            el.appendChild(document.createElement("wbr"));
+            el.appendChild(document.createTextNode(" "));
+          }
+          el.appendChild(document.createTextNode(part.replace(/ /g, "\u00a0")));
+        });
+      }
+
+      // User-Agent から簡潔に整形（外部通信なし）
+      function parseClient(ua) {
+        let os = "不明";
+        if (/iPhone|iPad|iPod/.test(ua)) os = "iOS";
+        else if (/Android/.test(ua)) os = "Android";
+        else if (/Windows NT/.test(ua)) os = "Windows";
+        else if (/Mac OS X/.test(ua)) os = "macOS";
+        else if (/Linux/.test(ua)) os = "Linux";
+
+        let browser = "ブラウザ";
+        if (/Edg\//.test(ua)) browser = "Edge";
+        else if (/Firefox\//.test(ua)) browser = "Firefox";
+        else if (/OPR\/|Opera/.test(ua)) browser = "Opera";
+        else if (/Chrome\//.test(ua)) browser = "Chrome";
+        else if (/Safari\//.test(ua)) browser = "Safari";
+
+        return `${browser} / ${os}`;
+      }
+
+      // DNT / GPC: リクエストヘッダー（サーバー側）と navigator（クライアント側）を合成
+      function updatePrivacy(server) {
+        const gpc = (server && server.sec_gpc === "1") || navigator.globalPrivacyControl === true;
+        const dnt = (server && server.dnt === "1") || navigator.doNotTrack === "1" || window.doNotTrack === "1";
+        setText("infoPrivacy", `${gpc ? "GPC 有効" : "GPC 未設定"} / ${dnt ? "DNT 有効" : "DNT 未設定"}`);
+      }
+
+      function fillClientInfo() {
+        const ua = navigator.userAgent || "";
+        setText("infoClient", parseClient(ua));
+
+        let locale = "";
+        let tz = "-";
+        try {
+          const opts = Intl.DateTimeFormat().resolvedOptions();
+          locale = opts.locale || "";
+          tz = opts.timeZone || "-";
+        } catch (_) {}
+        if (!locale) locale = navigator.language || "-";
+        setText("infoLocale", `${locale} / ${tz}`);
+
+        const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+        setText("infoScreen", `${screen.width} × ${screen.height} (@${dpr}x)`);
+
+        setText("infoCookie", navigator.cookieEnabled ? "有効" : "無効");
+
+        // 回線目安: RTT が 1ms 以上で取得できたときだけ表示（0 や未取得は行ごと非表示）
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn && conn.effectiveType && typeof conn.rtt === "number" && conn.rtt > 0) {
+          setText("infoConn", `${conn.effectiveType} / RTT 約 ${conn.rtt} ms`);
+        }
+
+        updatePrivacy(null);
+      }
+
+      async function loadIp() {
+        try {
+          const res = await fetch("/json", { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (!data.ip) throw new Error("no ip");
+          currentIp = data.ip;
+          renderIp(data.ip);
+
+          const version = data.ip_version || (data.ip.includes(":") ? "IPv6" : "IPv4");
+          let tls = (data.tls_version || "").trim();
+          if (/^none$/i.test(tls)) tls = "";
+          tls = tls.replace(/^TLSv?/i, "TLS ");
+          const connParts = [version];
+          if (data.http_protocol) connParts.push(data.http_protocol);
+          if (tls) connParts.push(tls);
+          setText("infoConnect", connParts.join(" / "));
+
+          const netParts = [];
+          if (data.as_org || data.asn) {
+            netParts.push([data.asn ? `AS${data.asn}` : "", data.as_org || ""].filter(Boolean).join(" "));
+          }
+          const geo = [data.country, data.region].filter(Boolean).join(" / ");
+          if (geo) netParts.push(geo);
+          renderSegments("infoNetwork", netParts);
+
+          updatePrivacy(data);
+          copyBtn.disabled = false;
+        } catch (_) {
+          ipText.textContent = "IP を取得できませんでした";
+          setText("infoConnect", "-");
+          setText("infoNetwork", "-");
+        }
+        hideEmptyRows();
+      }
+
+      fillClientInfo();
+      loadIp();
+    })();
+  </script>
+</body>
+</html>

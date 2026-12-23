@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kyr-jp",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "observability": {
+    "enabled": false
+  },
+  "rules": [
+    {
+      "type": "Data",
+      "globs": ["**/*.png"],
+      "fallthrough": true
+    },
+    {
+      "type": "Text",
+      "globs": ["**/*.xml"],
+      "fallthrough": true
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "kyr.jp",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.kyr.jp",
+      "custom_domain": true
+    }
+  ]
+}

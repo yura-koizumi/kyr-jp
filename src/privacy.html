@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>プライバシーポリシー | kyr.jp</title>
+  <meta name="description" content="kyr.jp のプライバシーポリシー。保存なし・外部通信ゼロの設計と、表示する技術情報の扱いについて。">
+  <link rel="canonical" href="https://kyr.jp/privacy">
+  <meta property="og:title" content="プライバシーポリシー | kyr.jp">
+  <meta property="og:description" content="kyr.jp のプライバシーポリシー。保存なし・外部通信ゼロの設計と、表示する技術情報の扱いについて。">
+  <meta property="og:url" content="https://kyr.jp/privacy">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="kyr.jp">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://kyr.jp/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="プライバシーポリシー | kyr.jp">
+  <meta name="twitter:description" content="kyr.jp のプライバシーポリシー。保存なし・外部通信ゼロの設計と、表示する技術情報の扱いについて。">
+  <meta name="twitter:image" content="https://kyr.jp/og-image.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23047857'/%3E%3Cstop offset='.5' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%2313ca92'/%3E%3C/linearGradient%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Crect x='27' y='0' width='10' height='33.5' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg transform='translate(2 2) scale(0.9375)'%3E%3Cpath d='M32 5 57 19.5 32 34 7 19.5Z' fill='%23fff' stroke='%238fd9bd' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 19.5 32 34v26.5L7 46Z' fill='%23c9f2df'/%3E%3Cpath d='M32 34l25-14.5V46L32 60.5Z' fill='%239de6cb'/%3E%3Ccircle cx='32' cy='33.5' r='13.5' fill='none' stroke='url(%23g)' stroke-width='5.2' mask='url(%23m)'/%3E%3Crect x='29.4' y='13.2' width='5.2' height='17.5' rx='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+  <style>
+    :root {
+      --text: #202124;
+      --sub: #5f6368;
+      --muted: #70757a;
+      --border: #dadce0;
+      --hover: #f1f3f4;
+      --blue: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--text);
+      font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    a { color: var(--blue); }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid #f1f3f4;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .brand-logo {
+      font-weight: 600;
+      font-size: 1.35rem;
+      letter-spacing: -.04em;
+      line-height: 1;
+      color: var(--text);
+    }
+    .brand-logo .tld { color: #059669; }
+    .brand-title { font-size: .9rem; font-weight: 600; color: var(--sub); }
+    .brand:hover .brand-title { text-decoration: underline; }
+    .top-link {
+      font-size: 14px;
+      color: var(--text);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .top-link:hover { background: var(--hover); text-decoration: underline; }
+
+    main {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      flex: 1;
+    }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; letter-spacing: -.01em; }
+    .lead { color: var(--sub); font-size: .9rem; margin: 0 0 8px; }
+    h2 { font-size: 1.05rem; margin: 34px 0 10px; }
+    p { margin: 0 0 10px; font-size: .9rem; }
+    ul.notes { margin: 0 0 10px; padding-left: 1.2em; font-size: .9rem; }
+    ul.notes li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .85em;
+      background: var(--hover);
+      border-radius: 6px;
+      padding: 1px 6px;
+      word-break: break-all;
+    }
+    .updated { font-size: .8rem; color: var(--muted); }
+
+    .foot { background: #fff; border-top: 1px solid #e5e7eb; color: var(--muted); font-size: 13px; }
+    .foot-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 20px;
+      flex-wrap: wrap;
+    }
+    .foot-nav { display: flex; gap: 20px; flex-wrap: wrap; }
+    .foot a { color: var(--muted); text-decoration: none; }
+    .foot a:hover { color: var(--text); text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .foot-inner { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" title="ホームへ">
+      <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="kbg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#047857"/><stop offset=".5" stop-color="#059669"/><stop offset="1" stop-color="#13ca92"/></linearGradient><mask id="kgap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><rect x="27" y="0" width="10" height="33.5" fill="#000"/></mask></defs>
+        <path d="M32 5 57 19.5 32 34 7 19.5Z" fill="#fff" stroke="#cfeede" stroke-width="1"/>
+        <path d="M7 19.5 32 34v26.5L7 46Z" fill="#edfdf6"/>
+        <path d="M32 34l25-14.5V46L32 60.5Z" fill="#cdf5e3"/>
+        <circle cx="32" cy="33.5" r="13.5" fill="none" stroke="url(#kbg)" stroke-width="5.2" mask="url(#kgap)"/>
+        <rect x="29.4" y="13.2" width="5.2" height="17.5" rx="2.6" fill="url(#kbg)"/>
+      </svg>
+      <span class="brand-logo" aria-hidden="true">kyr<span class="tld">.jp</span></span>
+      <span class="brand-title">プライバシーポリシー</span>
+    </a>
+  </header>
+
+  <main>
+    <h1>プライバシーポリシー</h1>
+    <p class="lead">kyr.jp（以下「当サイト」）は、アクセス解析・広告・トラッキングを行わず、当サイトのサーバーにログを保存しない設計のユーティリティです。本ポリシーでは、当サイトにおける情報の取り扱いを説明します。</p>
+    <p class="updated">最終更新: 2026年12月23日</p>
+
+    <h2>基本方針</h2>
+    <ul class="notes">
+      <li>アクセス解析タグ・広告・外部トラッカーを使用していません。</li>
+      <li>当サイト自身は Cookie を設定・読み取りません。</li>
+      <li>当サイトの Worker はサーバーログを保存しません（Workers Logs / <code>observability</code> 無効、Cloudflare Web Analytics も無効）。</li>
+      <li>HTML・CSS・JavaScript は各ページに埋め込まれており、画像（ファビコン・OGP）も同一オリジンからのみ配信します。ページ表示時に外部サイトへ通信しません。</li>
+    </ul>
+
+    <h2>当サイトが表示に使う情報</h2>
+    <p>当サイトは、接続時にブラウザや回線から送られてくる次の技術情報を、その場で画面や API の応答に含めるためだけに使用します。データベース等への保存は行いません。</p>
+    <ul class="notes">
+      <li>グローバル IP アドレス、IP バージョン（IPv4 / IPv6）</li>
+      <li>回線事業者（ASN・組織名）、国・地域（Cloudflare のエッジ判定）</li>
+      <li>TLS バージョン、HTTP プロトコル、User-Agent、プライバシー信号（<code>Sec-GPC</code> / <code>DNT</code> ヘッダー）、リクエストヘッダー（<code>/headers</code> の応答）</li>
+      <li>エッジの接続先（<code>colo</code>）と時刻</li>
+    </ul>
+    <p>ブラウザ内で取得する情報（ブラウザ / OS・言語・タイムゾーン・画面解像度・Cookie の有効/無効・回線目安など）は、画面に表示するためだけに使い、当サイトのサーバーへ送信・保存することはありません。プライバシー信号（GPC / DNT）は、ブラウザの機能によりリクエストヘッダーとして送信された値を表示に利用しますが、保存はしません。</p>
+
+    <h2>外部通信について</h2>
+    <p>当サイトの各ページは、外部の CDN・Web フォント・解析タグを読み込みません。IP アドレス等の取得も同一オリジンの <code>/json</code> のみを利用します。HTML 応答には <code>Content-Security-Policy</code> を付与し、外部スクリプトの読み込みを禁止しています。</p>
+
+    <h2>ホスティングとアクセス対策</h2>
+    <ul class="notes">
+      <li>当サイトは Cloudflare Workers（Cloudflare, Inc. のエッジネットワーク）上で動作します。Cloudflare 側のインフラに関するデータの取り扱いは Cloudflare 社のポリシーに従います。</li>
+      <li>サービスの安定運用のため、Cloudflare の機能により過剰なアクセスが自動的に制限される場合があります。当サイトの運営者が個別のアクセスを閲覧・保存することはありません。</li>
+    </ul>
+
+    <h2>ポリシーの変更</h2>
+    <p>本ポリシーは予告なく更新されることがあります。重要な変更はこのページで告知します。</p>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <span>© 2026 kyr.jp</span>
+      <nav class="foot-nav">
+        <a href="/about">サイトについて</a>
+        <a href="/privacy">プライバシーポリシー</a>
+        <a href="https://github.com/yura-koizumi/kyr-jp" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

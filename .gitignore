@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# wrangler local state / secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# build / dry-run output
+dist/
+
+# logs / os junk
+*.log
+.DS_Store
+Thumbs.db
