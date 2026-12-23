@@ -316,19 +316,19 @@
 
       <dl class="info-list">
         <div class="row">
-          <dt class="row-label">接続方式</dt>
+          <dt class="row-label">IPの種類</dt>
           <dd class="row-value" id="infoVersion">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">プロトコル</dt>
+          <dt class="row-label">通信規格</dt>
           <dd class="row-value" id="infoProtocol">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">暗号化</dt>
+          <dt class="row-label">通信の暗号化</dt>
           <dd class="row-value" id="infoTls">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">回線</dt>
+          <dt class="row-label">回線事業者</dt>
           <dd class="row-value" id="infoLine">-</dd>
         </div>
         <div class="row">
@@ -336,11 +336,11 @@
           <dd class="row-value" id="infoGeo">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">GPC</dt>
+          <dt class="row-label">追跡の拒否設定</dt>
           <dd class="row-value" id="infoGpc">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">DNT</dt>
+          <dt class="row-label">「追跡しないで」設定</dt>
           <dd class="row-value" id="infoDnt">-</dd>
         </div>
         <div class="row">
@@ -420,11 +420,15 @@
         });
       }
 
-      // 先頭の要素だけを伏せる（IPv4 は先頭オクテット、IPv6 は先頭グループ）
+      // 末尾の要素だけを伏せる（IPv4 は末尾オクテット、IPv6 は末尾グループ）
       function maskedIp(ip) {
-        if (ip.includes(":")) return `****:${ip.split(":").slice(1).join(":")}`;
+        if (ip.includes(":")) {
+          const groups = ip.split(":");
+          groups[groups.length - 1] = "****";
+          return groups.join(":");
+        }
         const parts = ip.split(".");
-        return parts.length === 4 ? `***.${parts.slice(1).join(".")}` : ip;
+        return parts.length === 4 ? parts.slice(0, 3).concat("***").join(".") : ip;
       }
 
       function displayedIp() {
@@ -491,8 +495,8 @@
       function updatePrivacy(server) {
         const gpc = (server && server.sec_gpc === "1") || navigator.globalPrivacyControl === true;
         const dnt = (server && server.dnt === "1") || navigator.doNotTrack === "1" || window.doNotTrack === "1";
-        setText("infoGpc", gpc ? "有効" : "未設定");
-        setText("infoDnt", dnt ? "有効" : "未設定");
+        setText("infoGpc", gpc ? "あり" : "なし");
+        setText("infoDnt", dnt ? "あり" : "なし");
       }
 
       function fillClientInfo() {
