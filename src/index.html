@@ -274,7 +274,7 @@
           <span class="row-value" id="infoCookie">-</span>
         </div>
         <div class="row">
-          <span class="row-label">回線目安</span>
+          <span class="row-label">応答時間</span>
           <span class="row-value" id="infoConn">-</span>
         </div>
         <div class="row">
@@ -421,12 +421,6 @@
 
         setText("infoCookie", navigator.cookieEnabled ? "有効" : "無効");
 
-        // 回線目安: RTT が 1ms 以上で取得できたときだけ表示（0 や未取得は行ごと非表示）
-        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        if (conn && conn.effectiveType && typeof conn.rtt === "number" && conn.rtt > 0) {
-          setText("infoConn", `${conn.effectiveType} / RTT 約 ${conn.rtt} ms`);
-        }
-
         updatePrivacy(null);
       }
 
@@ -466,8 +460,25 @@
         hideEmptyRows();
       }
 
+      // 応答時間: 同一オリジンの /ok までの往復時間を実測（取得できなければ行ごと非表示）
+      async function measureLatency() {
+        const started = performance.now();
+        try {
+          const res = await fetch("/ok", { cache: "no-store" });
+          if (!res.ok) return;
+          await res.text();
+          const ms = Math.max(1, Math.round(performance.now() - started));
+          setText("infoConn", `${ms} ms`);
+        } catch (_) {
+          // 計測できなければ "-" のまま（hideEmptyRows で非表示）
+        } finally {
+          hideEmptyRows();
+        }
+      }
+
       fillClientInfo();
       loadIp();
+      measureLatency();
     })();
   </script>
 </body>
