@@ -124,6 +124,8 @@
     section { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--line); }
     h2 { font-size: 1.06rem; margin: 0 0 10px; line-height: 1.5; }
     p { font-size: .9rem; margin: 0 0 10px; }
+    ul.notes { margin: 6px 0 10px; padding-left: 1.2em; font-size: .88rem; }
+    ul.notes li { margin-bottom: 6px; }
     dl.items { margin: 6px 0 0; }
     dl.items dt { font-size: .88rem; font-weight: 600; color: var(--ink); margin-top: 12px; }
     dl.items dd { margin: 2px 0 0; font-size: .86rem; color: var(--sub); }
@@ -198,6 +200,18 @@
         <dt>画面解像度</dt>
         <dd>画面の解像度とデバイスピクセル比（DPR）です。</dd>
       </dl>
+    </section>
+
+    <section>
+      <h2>あえて取得しない情報はある？</h2>
+      <p>このサイトは「今どの回線・環境から接続しているか」を静かに確認するための道具です。技術的に取得できる情報であっても、端末識別に寄るものや確認に不要なものは、あえて取得・表示していません。</p>
+      <ul class="notes">
+        <li><strong>端末を特定する処理</strong>：Canvas / WebGL / AudioContext の描画差やフォント一覧などを用いたフィンガープリンティング（端末の特徴から個体を推定する手法）</li>
+        <li><strong>詳細な端末スペック</strong>：CPU コア数、メモリ容量、バッテリー残量、GPU の詳細情報</li>
+        <li><strong>精密な位置情報</strong>：緯度・経度、郵便番号、地図上のピン表示（IP アドレスから判定した国・地域は「回線・地域」として表示しますが、それより細かい位置は扱いません）</li>
+        <li><strong>行動データと外部トラッキング</strong>：広告タグ、アクセス解析スクリプト、スクロールや滞在時間などの計測</li>
+      </ul>
+      <p>実装のすべては <a href="https://github.com/yura-koizumi/kyr-jp" target="_blank" rel="noopener noreferrer">GitHub</a> で公開しています。</p>
     </section>
 
     <section>

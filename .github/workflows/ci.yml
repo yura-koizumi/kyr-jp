@@ -211,12 +211,14 @@ jobs:
           done
           assert_eq "/privacy contains heading" "yes" "$(has 'プライバシーポリシー' "$page_dir/privacy.html")"
           assert_eq "/privacy mentions Workers Logs" "yes" "$(has 'Workers Logs' "$page_dir/privacy.html")"
+          assert_eq "/privacy has opted-out info section" "yes" "$(has 'あえて取得・利用しない情報' "$page_dir/privacy.html")"
           assert_eq "/privacy has no rate-limit thresholds" "0" \
             "$(grep -cE '429|無料枠|10 秒間|30 リクエスト|レート制限' "$page_dir/privacy.html" || true)"
           assert_eq "/privacy canonical" "yes" "$(has '<link rel="canonical" href="https://kyr.jp/privacy">' "$page_dir/privacy.html")"
           assert_eq "/privacy title uses pipe" "yes" "$(has '<title>プライバシーポリシー | kyr.jp</title>' "$page_dir/privacy.html")"
           assert_eq "/privacy has no /check link" "0" "$(grep -c 'href="/check"' "$page_dir/privacy.html" || true)"
           assert_eq "/about contains intro heading" "yes" "$(has 'kyr.jp とは？' "$page_dir/about.html")"
+          assert_eq "/about has opted-out info section" "yes" "$(has 'あえて取得しない情報はある？' "$page_dir/about.html")"
           assert_eq "/about contains FAQ question" "yes" "$(has 'グローバル IP アドレスとは何ですか？' "$page_dir/about.html")"
           assert_eq "/about embeds FAQPage JSON-LD" "yes" "$(has '"@type": "FAQPage"' "$page_dir/about.html")"
           assert_eq "/about canonical" "yes" "$(has '<link rel="canonical" href="https://kyr.jp/about">' "$page_dir/about.html")"
