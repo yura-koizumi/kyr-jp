@@ -293,7 +293,7 @@
     <div class="wrap">
       <h1 class="wordmark" aria-label="kyr.jp">kyr<span class="tld">.jp</span></h1>
 
-      <p class="ip-label" id="ipLabel">あなたのグローバル IP</p>
+      <p class="ip-label" id="ipLabel">グローバル IP</p>
       <div class="ip-row" role="group" aria-labelledby="ipLabel">
         <div class="ip-wrap">
           <span class="ip-text" id="ipText">確認しています…</span>
@@ -316,19 +316,19 @@
 
       <dl class="info-list">
         <div class="row">
-          <dt class="row-label">IPの種類</dt>
+          <dt class="row-label">IPバージョン</dt>
           <dd class="row-value" id="infoVersion">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">通信規格</dt>
+          <dt class="row-label">プロトコル</dt>
           <dd class="row-value" id="infoProtocol">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">通信の暗号化</dt>
+          <dt class="row-label">暗号化</dt>
           <dd class="row-value" id="infoTls">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">回線事業者</dt>
+          <dt class="row-label">ネットワーク (ASN)</dt>
           <dd class="row-value" id="infoLine">-</dd>
         </div>
         <div class="row">
@@ -336,12 +336,8 @@
           <dd class="row-value" id="infoGeo">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">追跡の拒否設定</dt>
-          <dd class="row-value" id="infoGpc">-</dd>
-        </div>
-        <div class="row">
-          <dt class="row-label">「追跡しないで」設定</dt>
-          <dd class="row-value" id="infoDnt">-</dd>
+          <dt class="row-label">プライバシー信号</dt>
+          <dd class="row-value" id="infoPrivacy">-</dd>
         </div>
         <div class="row">
           <dt class="row-label">Cookie</dt>
@@ -420,15 +416,13 @@
         });
       }
 
-      // 末尾の要素だけを伏せる（IPv4 は末尾オクテット、IPv6 は末尾グループ）
+      // 先頭の要素（IPv4 は第1オクテット、IPv6 は第1グループ）だけを表示し、残りを伏せる
       function maskedIp(ip) {
         if (ip.includes(":")) {
-          const groups = ip.split(":");
-          groups[groups.length - 1] = "****";
-          return groups.join(":");
+          return ip.split(":").map((g, i) => (i === 0 ? g : "****")).join(":");
         }
         const parts = ip.split(".");
-        return parts.length === 4 ? parts.slice(0, 3).concat("***").join(".") : ip;
+        return parts.length === 4 ? [parts[0], "***", "***", "***"].join(".") : ip;
       }
 
       function displayedIp() {
@@ -495,8 +489,7 @@
       function updatePrivacy(server) {
         const gpc = (server && server.sec_gpc === "1") || navigator.globalPrivacyControl === true;
         const dnt = (server && server.dnt === "1") || navigator.doNotTrack === "1" || window.doNotTrack === "1";
-        setText("infoGpc", gpc ? "あり" : "なし");
-        setText("infoDnt", dnt ? "あり" : "なし");
+        setText("infoPrivacy", `GPC: ${gpc ? "オン" : "オフ"} / DNT: ${dnt ? "オン" : "オフ"}`);
       }
 
       function fillClientInfo() {
@@ -513,7 +506,7 @@
           tz = opts.timeZone || "-";
         } catch (_) {}
         if (!locale) locale = navigator.language || "-";
-        setText("infoLang", locale);
+        setText("infoLang", /^ja\b/i.test(locale) ? "日本語 (ja)" : locale);
         setText("infoTimezone", tz);
 
         const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
