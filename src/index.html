@@ -153,6 +153,35 @@
     .copy-btn svg { width: 22px; height: 22px; display: block; }
     .copy-btn:hover:not(:disabled) { background: #f1f5f9; color: var(--ink); }
     .copy-btn:disabled { opacity: .35; cursor: default; }
+    .copy-btn[aria-pressed="true"] { background: #ecfdf5; color: #065f46; }
+
+    /* IP row actions: mask / re-check (44px+ tap targets) */
+    .ip-actions {
+      margin-top: clamp(12px, 2vw, 18px);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .action-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--sub);
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .action-btn:hover:not(:disabled) { background: #f1f5f9; color: var(--ink); }
+    .action-btn[aria-pressed="true"] { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .action-btn:disabled { opacity: .45; cursor: default; }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #059669;
+      outline-offset: 3px;
+    }
 
     /* Connection & privacy info: one unbroken hairline list (label left / value right) */
     .info-list {
@@ -189,6 +218,14 @@
       overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "zero" 0;
+      transition: background-color .2s ease;
+    }
+    .row.changed .row-value {
+      background: #ecfdf5;
+      color: #065f46;
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin-right: -6px;
     }
 
     /* Footer: the only set of links on the page */
@@ -256,40 +293,61 @@
         </div>
       </div>
 
-      <div class="info-list">
-        <div class="row">
-          <span class="row-label">接続・暗号化</span>
-          <span class="row-value" id="infoConnect">-</span>
-        </div>
-        <div class="row">
-          <span class="row-label">回線・地域</span>
-          <span class="row-value" id="infoNetwork">-</span>
-        </div>
-        <div class="row">
-          <span class="row-label">プライバシー信号</span>
-          <span class="row-value" id="infoPrivacy">-</span>
-        </div>
-        <div class="row">
-          <span class="row-label">Cookie</span>
-          <span class="row-value" id="infoCookie">-</span>
-        </div>
-        <div class="row">
-          <span class="row-label">応答時間</span>
-          <span class="row-value" id="infoConn">-</span>
-        </div>
-        <div class="row">
-          <span class="row-label">ブラウザ / OS</span>
-          <span class="row-value" id="infoClient">-</span>
-        </div>
-        <div class="row">
-          <span class="row-label">言語 / タイムゾーン</span>
-          <span class="row-value" id="infoLocale">-</span>
-        </div>
-        <div class="row">
-          <span class="row-label">画面解像度</span>
-          <span class="row-value" id="infoScreen">-</span>
-        </div>
+      <div class="ip-actions">
+        <button type="button" class="action-btn" id="maskIpBtn" aria-pressed="false" disabled>IPを隠す</button>
+        <button type="button" class="action-btn" id="recheckBtn" disabled>再チェック</button>
       </div>
+
+      <dl class="info-list">
+        <div class="row">
+          <dt class="row-label">接続方式</dt>
+          <dd class="row-value" id="infoVersion">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">プロトコル</dt>
+          <dd class="row-value" id="infoProtocol">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">暗号化</dt>
+          <dd class="row-value" id="infoTls">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">回線</dt>
+          <dd class="row-value" id="infoLine">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">地域</dt>
+          <dd class="row-value" id="infoGeo">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">プライバシー信号</dt>
+          <dd class="row-value" id="infoPrivacy">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">Cookie</dt>
+          <dd class="row-value" id="infoCookie">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">応答時間</dt>
+          <dd class="row-value" id="infoConn">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">ブラウザ / OS</dt>
+          <dd class="row-value" id="infoClient">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">言語</dt>
+          <dd class="row-value" id="infoLang">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">タイムゾーン</dt>
+          <dd class="row-value" id="infoTimezone">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">画面解像度</dt>
+          <dd class="row-value" id="infoScreen">-</dd>
+        </div>
+      </dl>
     </div>
   </main>
 
@@ -310,8 +368,12 @@
     (function () {
       const ipText = document.getElementById("ipText");
       const copyBtn = document.getElementById("copyIpBtn");
+      const maskBtn = document.getElementById("maskIpBtn");
+      const recheckBtn = document.getElementById("recheckBtn");
       const toast = document.getElementById("toast");
       let currentIp = "";
+      let masked = false;
+      let rechecking = false;
 
       function setText(id, text) {
         const el = document.getElementById(id);
@@ -334,47 +396,51 @@
         });
       }
 
-      copyBtn.addEventListener("click", async () => {
-        if (!currentIp) return;
-        try {
-          await navigator.clipboard.writeText(currentIp);
-          showToast("IP アドレスをコピーしました");
-        } catch (_) {
-          showToast("コピーできませんでした");
-        }
-      });
+      function maskedIp(ip) {
+        if (ip.includes(":")) return `${ip.split(":")[0]}:****`;
+        const parts = ip.split(".");
+        return parts.length === 4 ? `${parts[0]}.${parts[1]}.***.***` : ip;
+      }
 
-      // IPv6 などをコロン位置で自然に折り返す（textContent は IP 文字列のまま）
+      function displayedIp() {
+        return masked && currentIp ? maskedIp(currentIp) : currentIp;
+      }
+
       function renderIp(ip) {
         ipText.textContent = "";
-        ip.split(":").forEach((part, i) => {
+        const display = masked && currentIp ? maskedIp(currentIp) : ip;
+        display.split(":").forEach((part, i) => {
           if (i > 0) {
             ipText.appendChild(document.createTextNode(":"));
             ipText.appendChild(document.createElement("wbr"));
           }
           ipText.appendChild(document.createTextNode(part));
         });
-        ipText.classList.toggle("is-long", ip.length > 18);
+        ipText.classList.toggle("is-long", display.length > 18);
       }
 
-      // 「ASN・組織名」と「地域」を別チャンクとして、狭い画面では区切り位置で折り返す
-      function renderSegments(id, parts) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = "";
-        if (!parts.length) {
-          el.textContent = "-";
-          return;
-        }
-        parts.forEach((part, i) => {
-          if (i > 0) {
-            el.appendChild(document.createTextNode(" ・"));
-            el.appendChild(document.createElement("wbr"));
-            el.appendChild(document.createTextNode(" "));
-          }
-          el.appendChild(document.createTextNode(part.replace(/ /g, "\u00a0")));
-        });
+      function setMask(next) {
+        masked = next;
+        maskBtn.setAttribute("aria-pressed", String(masked));
+        maskBtn.textContent = masked ? "IPを表示" : "IPを隠す";
+        if (currentIp) renderIp(currentIp);
+        showToast(masked ? "IPを隠しました" : "IPを表示しました");
       }
+
+      maskBtn.addEventListener("click", () => {
+        if (currentIp) setMask(!masked);
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const value = displayedIp();
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          showToast(masked ? "伏せ字のIPをコピーしました" : "IP アドレスをコピーしました");
+        } catch (_) {
+          showToast("コピーできませんでした");
+        }
+      });
 
       // User-Agent から簡潔に整形（外部通信なし）
       function parseClient(ua) {
@@ -414,7 +480,8 @@
           tz = opts.timeZone || "-";
         } catch (_) {}
         if (!locale) locale = navigator.language || "-";
-        setText("infoLocale", `${locale} / ${tz}`);
+        setText("infoLang", locale);
+        setText("infoTimezone", tz);
 
         const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
         setText("infoScreen", `${screen.width} × ${screen.height} (@${dpr}x)`);
@@ -434,30 +501,25 @@
           renderIp(data.ip);
 
           const version = data.ip_version || (data.ip.includes(":") ? "IPv6" : "IPv4");
+          setText("infoVersion", version);
+          setText("infoProtocol", data.http_protocol || "-");
           let tls = (data.tls_version || "").trim();
           if (/^none$/i.test(tls)) tls = "";
-          tls = tls.replace(/^TLSv?/i, "TLS ");
-          const connParts = [version];
-          if (data.http_protocol) connParts.push(data.http_protocol);
-          if (tls) connParts.push(tls);
-          setText("infoConnect", connParts.join(" / "));
-
-          const netParts = [];
-          if (data.as_org || data.asn) {
-            netParts.push([data.asn ? `AS${data.asn}` : "", data.as_org || ""].filter(Boolean).join(" "));
-          }
-          const geo = [data.country, data.region].filter(Boolean).join(" / ");
-          if (geo) netParts.push(geo);
-          renderSegments("infoNetwork", netParts);
+          setText("infoTls", tls ? tls.replace(/^TLSv?/i, "TLS ") : "-");
+          setText("infoLine", [data.asn ? `AS${data.asn}` : "", data.as_org || ""].filter(Boolean).join(" ") || "-");
+          setText("infoGeo", [data.country, data.region].filter(Boolean).join(" / ") || "-");
 
           updatePrivacy(data);
           copyBtn.disabled = false;
+          maskBtn.disabled = false;
+          recheckBtn.disabled = false;
+          return true;
         } catch (_) {
-          ipText.textContent = "IP を取得できませんでした";
-          setText("infoConnect", "-");
-          setText("infoNetwork", "-");
+          if (!currentIp) ipText.textContent = "IP を取得できませんでした";
+          return false;
+        } finally {
+          hideEmptyRows();
         }
-        hideEmptyRows();
       }
 
       // 応答時間: 同一オリジンの /ok までの往復時間を実測（取得できなければ行ごと非表示）
@@ -475,6 +537,43 @@
           hideEmptyRows();
         }
       }
+
+      async function recheck() {
+        if (rechecking) return;
+        rechecking = true;
+        recheckBtn.disabled = true;
+        const before = new Map(
+          [...document.querySelectorAll(".row-value")].map((el) => [el.id, el.textContent.trim()])
+        );
+        fillClientInfo();
+        const [loaded] = await Promise.all([loadIp(), measureLatency()]);
+        rechecking = false;
+        recheckBtn.disabled = false;
+        if (!loaded) {
+          showToast("再チェックできませんでした");
+          return;
+        }
+        let changed = false;
+        document.querySelectorAll(".row").forEach((row) => {
+          const val = row.querySelector(".row-value");
+          if (val && before.get(val.id) !== val.textContent.trim()) {
+            row.classList.add("changed");
+            changed = true;
+            setTimeout(() => row.classList.remove("changed"), 1600);
+          }
+        });
+        showToast(changed ? "再チェックしました（変更あり）" : "再チェックしました（変更なし）");
+      }
+
+      recheckBtn.addEventListener("click", recheck);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const target = e.target;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+        if (e.key.toLowerCase() === "m" && currentIp) setMask(!masked);
+        if (e.key.toLowerCase() === "r" && !rechecking && !recheckBtn.disabled) recheck();
+      });
 
       fillClientInfo();
       loadIp();
