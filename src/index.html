@@ -155,29 +155,39 @@
     .copy-btn:disabled { opacity: .35; cursor: default; }
     .copy-btn[aria-pressed="true"] { background: #ecfdf5; color: #065f46; }
 
-    /* IP row actions: mask / re-check (44px+ tap targets) */
+    /* Quiet text actions under the IP (44px+ tap targets) */
     .ip-actions {
-      margin-top: clamp(12px, 2vw, 18px);
+      margin-top: clamp(8px, 1.4vw, 12px);
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 2px;
     }
     .action-btn {
       min-height: 44px;
-      padding: 0 18px;
+      min-width: 44px;
+      padding: 0 12px;
       border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #fff;
+      border: 0;
+      background: transparent;
       color: var(--sub);
       font: inherit;
-      font-size: .85rem;
+      font-size: .82rem;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       cursor: pointer;
     }
+    .action-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
     .action-btn:hover:not(:disabled) { background: #f1f5f9; color: var(--ink); }
-    .action-btn[aria-pressed="true"] { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-    .action-btn:disabled { opacity: .45; cursor: default; }
+    .action-btn[aria-pressed="true"] { background: #ecfdf5; color: #065f46; }
+    .action-btn:disabled { opacity: .4; cursor: default; }
+    .action-btn .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .action-btn .spin { animation: none; }
+    }
     button:focus-visible, a:focus-visible {
       outline: 3px solid #059669;
       outline-offset: 3px;
@@ -294,8 +304,14 @@
       </div>
 
       <div class="ip-actions">
-        <button type="button" class="action-btn" id="maskIpBtn" aria-pressed="false" disabled>IPを隠す</button>
-        <button type="button" class="action-btn" id="recheckBtn" disabled>再チェック</button>
+        <button type="button" class="action-btn" id="maskIpBtn" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.5-5.5 9-5.5c1.7 0 3.2.5 4.6 1.4"/><path d="M21 12s-1.4 2.3-3.4 3.6"/><path d="M9.9 4.3A9.6 9.6 0 0 1 12 4.5c5.5 0 9 5.5 9 5.5"/><path d="M6 6.2C3.8 7.8 3 12 3 12s3.5 5.5 9 5.5c1.2 0 2.3-.3 3.4-.8"/><path d="M4 4l16 16"/></svg>
+          <span class="action-label">IPを隠す</span>
+        </button>
+        <button type="button" class="action-btn" id="recheckBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span class="action-label">再チェック</span>
+        </button>
       </div>
 
       <dl class="info-list">
@@ -320,8 +336,12 @@
           <dd class="row-value" id="infoGeo">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">プライバシー信号</dt>
-          <dd class="row-value" id="infoPrivacy">-</dd>
+          <dt class="row-label">GPC</dt>
+          <dd class="row-value" id="infoGpc">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">DNT</dt>
+          <dd class="row-value" id="infoDnt">-</dd>
         </div>
         <div class="row">
           <dt class="row-label">Cookie</dt>
@@ -332,8 +352,12 @@
           <dd class="row-value" id="infoConn">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">ブラウザ / OS</dt>
-          <dd class="row-value" id="infoClient">-</dd>
+          <dt class="row-label">ブラウザ</dt>
+          <dd class="row-value" id="infoBrowser">-</dd>
+        </div>
+        <div class="row">
+          <dt class="row-label">OS</dt>
+          <dd class="row-value" id="infoOs">-</dd>
         </div>
         <div class="row">
           <dt class="row-label">言語</dt>
@@ -396,10 +420,11 @@
         });
       }
 
+      // 先頭の要素だけを伏せる（IPv4 は先頭オクテット、IPv6 は先頭グループ）
       function maskedIp(ip) {
-        if (ip.includes(":")) return `${ip.split(":")[0]}:****`;
+        if (ip.includes(":")) return `****:${ip.split(":").slice(1).join(":")}`;
         const parts = ip.split(".");
-        return parts.length === 4 ? `${parts[0]}.${parts[1]}.***.***` : ip;
+        return parts.length === 4 ? `***.${parts.slice(1).join(".")}` : ip;
       }
 
       function displayedIp() {
@@ -422,7 +447,8 @@
       function setMask(next) {
         masked = next;
         maskBtn.setAttribute("aria-pressed", String(masked));
-        maskBtn.textContent = masked ? "IPを表示" : "IPを隠す";
+        const label = maskBtn.querySelector(".action-label");
+        if (label) label.textContent = masked ? "IPを表示" : "IPを隠す";
         if (currentIp) renderIp(currentIp);
         showToast(masked ? "IPを隠しました" : "IPを表示しました");
       }
@@ -458,19 +484,22 @@
         else if (/Chrome\//.test(ua)) browser = "Chrome";
         else if (/Safari\//.test(ua)) browser = "Safari";
 
-        return `${browser} / ${os}`;
+        return { browser, os };
       }
 
       // DNT / GPC: リクエストヘッダー（サーバー側）と navigator（クライアント側）を合成
       function updatePrivacy(server) {
         const gpc = (server && server.sec_gpc === "1") || navigator.globalPrivacyControl === true;
         const dnt = (server && server.dnt === "1") || navigator.doNotTrack === "1" || window.doNotTrack === "1";
-        setText("infoPrivacy", `${gpc ? "GPC 有効" : "GPC 未設定"} / ${dnt ? "DNT 有効" : "DNT 未設定"}`);
+        setText("infoGpc", gpc ? "有効" : "未設定");
+        setText("infoDnt", dnt ? "有効" : "未設定");
       }
 
       function fillClientInfo() {
         const ua = navigator.userAgent || "";
-        setText("infoClient", parseClient(ua));
+        const client = parseClient(ua);
+        setText("infoBrowser", client.browser);
+        setText("infoOs", client.os);
 
         let locale = "";
         let tz = "-";
@@ -542,6 +571,8 @@
         if (rechecking) return;
         rechecking = true;
         recheckBtn.disabled = true;
+        const icon = recheckBtn.querySelector("svg");
+        if (icon) icon.classList.add("spin");
         const before = new Map(
           [...document.querySelectorAll(".row-value")].map((el) => [el.id, el.textContent.trim()])
         );
@@ -549,6 +580,7 @@
         const [loaded] = await Promise.all([loadIp(), measureLatency()]);
         rechecking = false;
         recheckBtn.disabled = false;
+        if (icon) icon.classList.remove("spin");
         if (!loaded) {
           showToast("再チェックできませんでした");
           return;
@@ -556,7 +588,8 @@
         let changed = false;
         document.querySelectorAll(".row").forEach((row) => {
           const val = row.querySelector(".row-value");
-          if (val && before.get(val.id) !== val.textContent.trim()) {
+          // 応答時間は毎回変わるため、変更判定・ハイライトからは除外する
+          if (val && val.id !== "infoConn" && before.get(val.id) !== val.textContent.trim()) {
             row.classList.add("changed");
             changed = true;
             setTimeout(() => row.classList.remove("changed"), 1600);
