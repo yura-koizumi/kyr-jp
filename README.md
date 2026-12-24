@@ -81,7 +81,7 @@ kyr-jp/
 
 ## ローカル開発・デプロイ
 
-**必要環境:** Node.js 22.19 以上（24 以上推奨）、npm、Cloudflare アカウント
+**必要環境:** Node.js 22.19 以上（26 以上推奨）、npm、Cloudflare アカウント
 
 ```sh
 npm install

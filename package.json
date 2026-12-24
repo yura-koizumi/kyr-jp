@@ -4,6 +4,9 @@
   "private": true,
   "description": "kyr.jp — Stateless privacy & connectivity checker running on Cloudflare Workers",
   "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
   "scripts": {
     "dev": "wrangler dev --infer-origin-from-routes=false",
     "deploy": "wrangler deploy",
