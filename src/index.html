@@ -706,7 +706,7 @@
           row._diff = setTimeout(() => {
             row.classList.remove("changed");
             val.textContent = after;
-          }, 1000);
+          }, 4800);
         });
         showToast(changedNames.length ? `再チェック: ${changedNames.join("・")} が変わりました` : "再チェックしました（変更なし）");
       }
