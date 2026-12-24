@@ -328,22 +328,22 @@
       <div class="ip-row" role="group" aria-labelledby="ipLabel">
         <div class="ip-wrap">
           <span class="ip-text" id="ipText">確認しています…</span>
-          <button type="button" class="copy-btn" id="copyIpBtn" aria-label="IP アドレスをコピー" title="IP アドレスをコピー" disabled>
+          <button type="button" class="copy-btn" id="copyIpBtn" aria-label="IP アドレスをコピー" title="IP アドレスをコピー (C)" disabled>
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
           </button>
         </div>
       </div>
 
       <div class="ip-actions">
-        <button type="button" class="action-btn" id="maskIpBtn" aria-pressed="false" disabled>
+        <button type="button" class="action-btn" id="maskIpBtn" aria-pressed="false" title="IPを隠す (M)" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.5-5.5 9-5.5c1.7 0 3.2.5 4.6 1.4"/><path d="M21 12s-1.4 2.3-3.4 3.6"/><path d="M9.9 4.3A9.6 9.6 0 0 1 12 4.5c5.5 0 9 5.5 9 5.5"/><path d="M6 6.2C3.8 7.8 3 12 3 12s3.5 5.5 9 5.5c1.2 0 2.3-.3 3.4-.8"/><path d="M4 4l16 16"/></svg>
           <span class="action-label">IPを隠す</span>
         </button>
-        <button type="button" class="action-btn" id="copyDiagBtn" disabled>
+        <button type="button" class="action-btn" id="copyDiagBtn" title="診断情報をコピー (D)" disabled>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
           <span class="action-label">診断情報をコピー</span>
         </button>
-        <button type="button" class="action-btn" id="recheckBtn" disabled>
+        <button type="button" class="action-btn" id="recheckBtn" title="再チェック (R)" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
           <span class="action-label">再チェック</span>
         </button>
@@ -383,24 +383,8 @@
           <dd class="row-value" id="infoConn">-</dd>
         </div>
         <div class="row">
-          <dt class="row-label">ブラウザ</dt>
-          <dd class="row-value" id="infoBrowser">-</dd>
-        </div>
-        <div class="row">
-          <dt class="row-label">OS</dt>
-          <dd class="row-value" id="infoOs">-</dd>
-        </div>
-        <div class="row">
-          <dt class="row-label">言語</dt>
-          <dd class="row-value" id="infoLang">-</dd>
-        </div>
-        <div class="row">
-          <dt class="row-label">タイムゾーン</dt>
-          <dd class="row-value" id="infoTimezone">-</dd>
-        </div>
-        <div class="row">
-          <dt class="row-label">画面解像度</dt>
-          <dd class="row-value" id="infoScreen">-</dd>
+          <dt class="row-label">端末</dt>
+          <dd class="row-value" id="infoDevice">-</dd>
         </div>
       </dl>
     </div>
@@ -429,8 +413,10 @@
       const infoList = document.getElementById("infoList");
       const toast = document.getElementById("toast");
       let currentIp = "";
-      let masked = false;
+      // URL の #mask（フラグメントはサーバーへ送信されない）で初期表示から伏せる
+      let masked = /(?:^|[#&])mask(?:$|[=&])/i.test(location.hash);
       let rechecking = false;
+      let deviceInfo = {};
 
       function setText(id, text) {
         const el = document.getElementById(id);
@@ -510,17 +496,34 @@
         if (currentIp) copyText(currentIp, "IPアドレスをコピーしました", null);
       });
 
-      copyDiagBtn.addEventListener("click", () => {
-        if (!currentIp) return;
-        const lines = [`グローバル IP: ${currentIp}`];
+      // 一括コピーは「項目名: 値」を 1 行 1 項目で出力する。マスク中は IP だけ伏せる
+      // （端末系 5 項目も表示のサマリーではなく個別の行として含める）
+      function buildDiagnosticText() {
+        if (!currentIp) return "";
+        const lines = [`グローバル IP: ${masked ? "[masked]" : currentIp}`];
         document.querySelectorAll("#infoList .row").forEach((row) => {
           const label = row.querySelector(".row-label");
           const val = row.querySelector(".row-value");
           const text = val ? val.textContent.trim() : "";
-          if (label && text && text !== "-") lines.push(`${label.textContent.trim()}: ${text}`);
+          if (!label || !text || text === "-") return;
+          const name = label.textContent.trim();
+          if (row.querySelector("#infoDevice")) {
+            ["ブラウザ", "OS", "言語", "タイムゾーン", "画面解像度"].forEach((k) => {
+              if (deviceInfo[k]) lines.push(`${k}: ${deviceInfo[k]}`);
+            });
+            return;
+          }
+          lines.push(`${name}: ${text}`);
         });
-        copyText(lines.join("\n"), "診断情報をコピーしました", copyDiagBtn);
-      });
+        return lines.join("\n");
+      }
+
+      function copyDiagnostic() {
+        const text = buildDiagnosticText();
+        if (text) copyText(text, "診断情報をコピーしました", copyDiagBtn);
+      }
+
+      copyDiagBtn.addEventListener("click", copyDiagnostic);
 
       // User-Agent から簡潔に整形（外部通信なし）
       function parseClient(ua) {
@@ -538,6 +541,7 @@
         };
         let browser = "不明";
         const named = [
+          // メジャーバージョンのみ表示
           ["Edge", /Edg\/(\d+)/],
           ["Firefox", /Firefox\/(\d+)/],
           ["Opera", /OPR\/(\d+)/],
@@ -565,8 +569,8 @@
       function fillClientInfo() {
         const ua = navigator.userAgent || "";
         const client = parseClient(ua);
-        setText("infoBrowser", client.browser);
-        setText("infoOs", client.os);
+        deviceInfo["ブラウザ"] = client.browser;
+        deviceInfo["OS"] = client.os;
 
         let locale = "";
         let tz = "-";
@@ -576,8 +580,8 @@
           tz = opts.timeZone || "-";
         } catch (_) {}
         if (!locale) locale = navigator.language || "-";
-        setText("infoLang", /^ja\b/i.test(locale) ? "日本語 (ja)" : locale);
-        setText("infoTimezone", tz);
+        deviceInfo["言語"] = /^ja\b/i.test(locale) ? "日本語 (ja)" : locale;
+        deviceInfo["タイムゾーン"] = tz;
 
         fillScreenInfo();
 
@@ -589,10 +593,22 @@
       // 別モニター移動や表示倍率の変更（resize）で再計算する
       function fillScreenInfo() {
         const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
-        setText("infoScreen", `${screen.width} × ${screen.height} (@${dpr}x)`);
+        deviceInfo["画面解像度"] = `${screen.width} × ${screen.height} (@${dpr}x)`;
+        renderDeviceSummary();
+      }
+
+      // 端末系 5 項目は画面上は 1 行にまとめ、診断情報コピーでは個別の行に展開する
+      function renderDeviceSummary() {
+        const order = ["ブラウザ", "OS", "言語", "タイムゾーン", "画面解像度"];
+        const parts = order.map((k) => deviceInfo[k]).filter(Boolean);
+        setText("infoDevice", parts.join(" · ") || "-");
       }
 
       window.addEventListener("resize", fillScreenInfo);
+      window.addEventListener("hashchange", () => {
+        const next = /(?:^|[#&])mask(?:$|[=&])/i.test(location.hash);
+        if (next !== masked) setMask(next);
+      });
 
       async function loadIp() {
         try {
@@ -602,6 +618,7 @@
           if (!data.ip) throw new Error("no ip");
           currentIp = data.ip;
           renderIp(data.ip);
+          maskBtn.setAttribute("aria-pressed", String(masked));
 
           const version = data.ip_version || (data.ip.includes(":") ? "IPv6" : "IPv4");
           setText("infoVersion", version);
@@ -610,7 +627,8 @@
           if (/^none$/i.test(tls)) tls = "";
           setText("infoTls", tls ? tls.replace(/^TLSv?/i, "TLS ") : "-");
           setText("infoLine", [data.asn ? `AS${data.asn}` : "", data.as_org || ""].filter(Boolean).join(" ") || "-");
-          setText("infoGeo", [data.country, data.region].filter(Boolean).join(" / ") || "-");
+          const geo = [data.country, data.region].filter(Boolean).join(" / ");
+          setText("infoGeo", geo + (data.colo ? `${geo ? " " : ""}(Edge: ${data.colo})` : "") || "-");
 
           updatePrivacy(data);
           copyBtn.disabled = false;
@@ -626,20 +644,28 @@
         }
       }
 
-      // 応答時間: 同一オリジンの /ok までの往復時間を実測（取得できなければ行ごと非表示）
+      // 応答時間 (RTT): 同一オリジンの /ok までを 4 回実測（初回は助走）し、残り 3 回の中央値とブレ幅（±）を表示
       async function measureLatency() {
-        const started = performance.now();
+        const samples = [];
         try {
-          const res = await fetch("/ok", { cache: "no-store" });
-          if (!res.ok) return;
-          await res.text();
-          const ms = Math.max(1, Math.round(performance.now() - started));
-          setText("infoConn", `${ms} ms`);
+          for (let i = 0; i < 4; i++) {
+            const started = performance.now();
+            const res = await fetch("/ok", { cache: "no-store" });
+            if (!res.ok) break;
+            await res.text();
+            samples.push(Math.max(1, Math.round(performance.now() - started)));
+          }
         } catch (_) {
           // 計測できなければ "-" のまま（hideEmptyRows で非表示）
-        } finally {
-          hideEmptyRows();
         }
+        if (samples.length > 3) samples.shift();
+        if (samples.length) {
+          const sorted = samples.slice().sort((a, b) => a - b);
+          const median = sorted[Math.floor(sorted.length / 2)];
+          const jitter = Math.round((sorted[sorted.length - 1] - sorted[0]) / 2);
+          setText("infoConn", `${median} ms (±${jitter} ms)`);
+        }
+        hideEmptyRows();
       }
 
       async function recheck() {
@@ -648,6 +674,7 @@
         recheckBtn.disabled = true;
         recheckBtn.setAttribute("aria-busy", "true");
         infoList.setAttribute("aria-busy", "true");
+        const beforeIp = currentIp;
         const before = new Map(
           [...document.querySelectorAll(".row-value")].map((el) => [el.id, el.textContent.trim()])
         );
@@ -661,17 +688,27 @@
           showToast("再チェックできませんでした");
           return;
         }
-        let changed = false;
+        // 前回の値はメモリ（変数）にだけ保持し、変化した項目だけを約 1 秒「前 → 後」で示す
+        const changedNames = [];
+        if (beforeIp && currentIp !== beforeIp) changedNames.push("IP");
         document.querySelectorAll(".row").forEach((row) => {
           const val = row.querySelector(".row-value");
           // 応答時間は毎回変わるため、変更判定・ハイライトからは除外する
-          if (val && val.id !== "infoConn" && before.get(val.id) !== val.textContent.trim()) {
-            row.classList.add("changed");
-            changed = true;
-            setTimeout(() => row.classList.remove("changed"), 1000);
-          }
+          if (!val || val.id === "infoConn") return;
+          const after = val.textContent.trim();
+          const old = before.get(val.id);
+          if (old === undefined || old === after) return;
+          const label = row.querySelector(".row-label");
+          changedNames.push(label ? label.textContent.trim() : val.id);
+          row.classList.add("changed");
+          val.textContent = `${old} → ${after}`;
+          clearTimeout(row._diff);
+          row._diff = setTimeout(() => {
+            row.classList.remove("changed");
+            val.textContent = after;
+          }, 1000);
         });
-        showToast(changed ? "再チェックしました（変更あり）" : "再チェックしました（変更なし）");
+        showToast(changedNames.length ? `再チェック: ${changedNames.join("・")} が変わりました` : "再チェックしました（変更なし）");
       }
 
       recheckBtn.addEventListener("click", recheck);
@@ -680,11 +717,15 @@
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const target = e.target;
         if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
-        if (e.key.toLowerCase() === "m" && currentIp) setMask(!masked);
-        if (e.key.toLowerCase() === "r" && !rechecking && !recheckBtn.disabled) recheck();
+        const key = e.key.toLowerCase();
+        if (key === "m" && currentIp) setMask(!masked);
+        if (key === "r" && !rechecking && !recheckBtn.disabled) recheck();
+        if (key === "d" && currentIp) copyDiagnostic();
+        if (key === "c" && currentIp) copyText(currentIp, "IPアドレスをコピーしました", null);
       });
 
       fillClientInfo();
+      if (masked) maskBtn.setAttribute("aria-pressed", "true");
       loadIp();
       measureLatency();
     })();
