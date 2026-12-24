@@ -166,9 +166,15 @@ jobs:
           assert_eq "home has Cookie setting label" "yes" "$(has 'Cookie 設定' "$body_file")"
           assert_eq "home has RTT label" "yes" "$(has '応答時間 (RTT)' "$body_file")"
           assert_eq "home copies real IP only" "yes" "$(has 'copyText(currentIp' "$body_file")"
-          assert_eq "home container is min(90vw, 960px)" "yes" "$(has 'min(90vw, 960px)' "$body_file")"
+          assert_eq "home container is min(90vw, 560px)" "yes" "$(has 'min(90vw, 560px)' "$body_file")"
           assert_eq "home has one-column info list" "yes" "$(has '<dl class="info-list" id="infoList">' "$body_file")"
-          assert_eq "home list max width is min(90vw, 620px)" "yes" "$(has 'min(90vw, 620px)' "$body_file")"
+          assert_eq "home uses one left axis of 560px" "yes" "$(has 'min(90vw, 560px)' "$body_file")"
+          assert_eq "home has spec-sheet label column" "yes" "$(has 'grid-template-columns: 148px' "$body_file")"
+          assert_eq "home loads self-hosted fonts" "yes" "$(has '/fonts/geist-latin.woff2' "$body_file")"
+          assert_eq "home has Geist font-face" "yes" "$(has 'font-family: "Geist"' "$body_file")"
+          assert_eq "home has IBM Plex Sans JP font-face" "yes" "$(has 'font-family: "IBM Plex Sans JP"' "$body_file")"
+          assert_eq "home masks with middle dots" "yes" "$(has '•••' "$body_file")"
+          assert_eq "home uses crisp 6px action buttons" "yes" "$(has 'border-radius: 6px' "$body_file")"
           assert_eq "home has 9 info rows (device summary)" "9" "$(grep -c 'class="row"' "$body_file" || true)"
           assert_eq "home uses dl/dt/dd" "yes" "$(has '<dt class="row-label">IPバージョン</dt>' "$body_file")"
           assert_eq "home has privacy signal row" "yes" "$(has 'id="infoPrivacy"' "$body_file")"
@@ -193,7 +199,7 @@ jobs:
           assert_eq "home has focus-visible styling" "yes" "$(has ':focus-visible' "$body_file")"
           assert_eq "home has 40px action targets" "yes" "$(has 'min-height: 40px' "$body_file")"
           assert_eq "home uses tabular-nums for row values" "yes" "$(has 'tabular-nums' "$body_file")"
-          assert_eq "home scales the IP with clamp()" "yes" "$(has 'clamp(2rem, 5vw, 4.5rem)' "$body_file")"
+          assert_eq "home scales the IP with clamp()" "yes" "$(has 'clamp(2rem, 4.4vw, 3.6rem)' "$body_file")"
           assert_eq "home centers IP and pins copy button" "yes" "$(has 'left: calc(100% +' "$body_file")"
           assert_eq "home has no brand icon (text logo only)" "0" "$(grep -c 'brand-mark' "$body_file" || true)"
           assert_eq "home uses darker label color" "yes" "$(has '--label: #52525b' "$body_file")"
@@ -275,6 +281,12 @@ jobs:
           assert_eq "/og-image.png content-type" "image/png" "$(curl -s -o /dev/null -w '%{content_type}' "$base/og-image.png")"
           assert_eq "/apple-touch-icon.png content-type" "image/png" "$(curl -s -o /dev/null -w '%{content_type}' "$base/apple-touch-icon.png")"
           assert_eq "/favicon-32.png content-type" "image/png" "$(curl -s -o /dev/null -w '%{content_type}' "$base/favicon-32.png")"
+          for font in geist-latin.woff2 plexjp-400.woff2 plexjp-600.woff2; do
+            assert_eq "/fonts/$font status" "200" "$(curl -s -o /dev/null -w '%{http_code}' "$base/fonts/$font")"
+            assert_eq "/fonts/$font content-type" "font/woff2" "$(curl -s -o /dev/null -w '%{content_type}' "$base/fonts/$font")"
+          done
+          assert_eq "HTML CSP allows self-hosted fonts only" "1" \
+            "$(grep -ci "font-src 'self'" "$hdr_file" || true)"
 
           # 404 / 405 / OPTIONS / HEAD
           assert_eq "unknown path status" "404" \

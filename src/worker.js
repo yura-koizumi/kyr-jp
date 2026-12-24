@@ -7,6 +7,9 @@ import llmsTxt from "./llms.txt";
 import faviconPng from "./assets/favicon-32.png";
 import appleTouchIconPng from "./assets/apple-touch-icon.png";
 import ogImagePng from "./assets/og-image.png";
+import geistWoff2 from "./assets/geist-latin.woff2";
+import plexJp400Woff2 from "./assets/plexjp-400.woff2";
+import plexJp600Woff2 from "./assets/plexjp-600.woff2";
 
 const CANONICAL_HOST = "kyr.jp";
 // ブラウザで HTML として表示するページ（http:// で来たブラウザは https:// へ 301）
@@ -41,7 +44,7 @@ const HTML_SECURITY_HEADERS = {
   ...NO_STORE_HEADERS,
   "Content-Type": "text/html; charset=utf-8",
   "Content-Security-Policy":
-    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   // HSTS はブラウザのみに適用される（curl 等の http:// CLI 応答には影響しない）
   "Strict-Transport-Security": "max-age=31536000",
   "X-Frame-Options": "DENY",
@@ -58,6 +61,18 @@ const SITE_FILE_HEADERS = {
 const XML_HEADERS = {
   ...SITE_FILE_HEADERS,
   "Content-Type": "application/xml; charset=utf-8",
+};
+// 同梱フォント（サブセット化済み woff2）。内容が変わったらファイル名か ?v= を更新する
+const FONT_HEADERS = {
+  "Cache-Control": "public, max-age=31536000, immutable",
+  "Content-Type": "font/woff2",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+};
+const FONT_ROUTES = {
+  "/fonts/geist-latin.woff2": geistWoff2,
+  "/fonts/plexjp-400.woff2": plexJp400Woff2,
+  "/fonts/plexjp-600.woff2": plexJp600Woff2,
 };
 const TXT_HEADERS = {
   ...SITE_FILE_HEADERS,
@@ -274,6 +289,13 @@ export default {
       return finalizeResponse(request, llmsTxt, {
         status: 200,
         headers: TXT_HEADERS,
+      });
+    }
+
+    if (Object.prototype.hasOwnProperty.call(FONT_ROUTES, path)) {
+      return finalizeResponse(request, FONT_ROUTES[path], {
+        status: 200,
+        headers: FONT_HEADERS,
       });
     }
 

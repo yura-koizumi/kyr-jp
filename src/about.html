@@ -63,6 +63,10 @@
   }
   </script>
   <style>
+    /* Self-hosted fonts (no external requests): Geist for Latin/digits, IBM Plex Sans JP for Japanese */
+    @font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/geist-latin.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans JP"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/plexjp-400.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans JP"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/plexjp-600.woff2") format("woff2"); }
     :root {
       --ink: #0f172a;
       --text: #111827;
@@ -77,7 +81,7 @@
       margin: 0;
       background: #fff;
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      font-family: "Geist", "IBM Plex Sans JP", system-ui, sans-serif;
       line-height: 1.8;
       -webkit-font-smoothing: antialiased;
       display: flex;
@@ -216,7 +220,7 @@
       <h2>操作機能とショートカット</h2>
       <dl class="items">
         <dt>IPを隠す</dt>
-        <dd>画面上の IP 表示だけを伏せ、IP の先頭部分だけを残します。<code>IPを隠す</code> ボタン（または <code>M</code> キー）で切り替えます。</dd>
+        <dd>画面上の IP 表示だけを伏せ、IP の先頭部分だけを残します（残りは <code>•••</code> で表示）。<code>IPを隠す</code> ボタン（または <code>M</code> キー）で切り替えます。</dd>
         <dt><code>#mask</code> で開く</dt>
         <dd>URL の末尾に <code>#mask</code> を付けて開くと、最初から伏せた状態で表示されます（<code>#</code> 以降はサーバーへ送信されません）。</dd>
         <dt>IP のコピー</dt>
