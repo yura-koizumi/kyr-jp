@@ -77,8 +77,8 @@
       --accent-soft: #ecfdf5;
       --accent-line: #a7f3d0;
       --focus: #059669;
-      --mask-bar: #e2e8f0;
-      --mask-sep: #94a3b8;
+      --mask-star: #94a3b8;
+      --mask-sep: #cbd5e1;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -95,8 +95,8 @@
         --accent-soft: #052e22;
         --accent-line: #065f46;
         --focus: #34d399;
-        --mask-bar: #3b4250;
-        --mask-sep: #64748b;
+        --mask-star: #64748b;
+        --mask-sep: #475569;
       }
     }
     * { box-sizing: border-box; }
@@ -191,18 +191,9 @@
       letter-spacing: -.02em;
       line-height: 1.3;
     }
-    /* Redacted mask: first octet stays dark, the rest is pale rounded bars */
+    /* Redacted mask: first octet stays dark, the rest is soft gray asterisks */
     .ip-mask-sep { color: var(--mask-sep); font-weight: 400; }
-    .ip-mask-bar {
-      display: inline-block;
-      width: 1.85em;
-      height: .56em;
-      border-radius: .16em;
-      background: var(--mask-bar);
-      vertical-align: .02em;
-      margin: 0 .02em;
-    }
-    .ip-text.is-long .ip-mask-bar { width: 3.2em; }
+    .ip-mask-star { color: var(--mask-star); font-weight: 400; }
     .copy-btn {
       position: absolute;
       left: calc(100% + clamp(8px, 1.2vw, 14px));
@@ -483,7 +474,7 @@
       }
 
       // マスク表示: 先頭の要素（IPv4 は第1オクテット、IPv6 は第1グループ）だけを濃色で残し、
-      // 残りは淡いグレーの角丸バーで伏せる（区切りのドットは薄いグレー）
+      // 残りは薄いグレーのアスタリスクで伏せる（区切りのドットはさらに薄いグレー）
       function renderIp(ip) {
         ipText.textContent = "";
         if (masked && currentIp) {
@@ -492,30 +483,25 @@
           sr.textContent = "IPアドレスは非表示です";
           const visual = document.createElement("span");
           visual.setAttribute("aria-hidden", "true");
-          const addSep = (t) => {
+          const addSpan = (cls, t) => {
             const s = document.createElement("span");
-            s.className = "ip-mask-sep";
+            s.className = cls;
             s.textContent = t;
-            visual.appendChild(s);
-          };
-          const addBar = () => {
-            const s = document.createElement("span");
-            s.className = "ip-mask-bar";
             visual.appendChild(s);
           };
           let long = false;
           if (ip.includes(":")) {
             visual.appendChild(document.createTextNode(ip.split(":")[0]));
-            addSep(":");
-            addBar();
+            addSpan("ip-mask-sep", ":");
+            addSpan("ip-mask-star", "****");
             long = true;
           } else {
             const parts = ip.split(".");
             visual.appendChild(document.createTextNode(parts[0] || ip));
             if (parts.length === 4) {
               for (let i = 0; i < 3; i++) {
-                addSep(".");
-                addBar();
+                addSpan("ip-mask-sep", ".");
+                addSpan("ip-mask-star", "***");
               }
             }
           }

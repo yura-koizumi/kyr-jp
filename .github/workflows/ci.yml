@@ -173,7 +173,7 @@ jobs:
           assert_eq "home loads self-hosted fonts" "yes" "$(has '/fonts/geist-latin.woff2' "$body_file")"
           assert_eq "home has Geist font-face" "yes" "$(has 'font-family: "Geist"' "$body_file")"
           assert_eq "home has IBM Plex Sans JP font-face" "yes" "$(has 'font-family: "IBM Plex Sans JP"' "$body_file")"
-          assert_eq "home masks with rounded bars" "yes" "$(has 'ip-mask-bar' "$body_file")"
+          assert_eq "home masks with soft asterisks" "yes" "$(has 'ip-mask-star' "$body_file")"
           assert_eq "home keeps first octet visible when masked" "yes" "$(has 'ip-mask-sep' "$body_file")"
           assert_eq "home wraps device summary at separators" "yes" "$(has 'renderDeviceSummary' "$body_file")"
           assert_eq "home uses crisp 6px action buttons" "yes" "$(has 'border-radius: 6px' "$body_file")"
